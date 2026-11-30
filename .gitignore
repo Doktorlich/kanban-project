@@ -43,3 +43,7 @@ next-env.d.ts
 .idea
 # uploads
 apps/api/uploads/
+
+
+test-results/
+playwright-report/
