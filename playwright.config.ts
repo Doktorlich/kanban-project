@@ -12,6 +12,7 @@ export default defineConfig({
     use: {
         baseURL: "http://localhost:3000",
         trace: "retain-on-failure",
+        video: "on",
     },
     projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
     webServer: [
