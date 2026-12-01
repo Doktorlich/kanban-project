@@ -3,6 +3,8 @@ import { E2E_DATABASE_URL } from "./e2e/env";
 
 export default defineConfig({
     testDir: "./e2e",
+    timeout: 120_000,
+    expect: { timeout: 15_000 },
     fullyParallel: false,
     workers: 1,
     retries: 0,

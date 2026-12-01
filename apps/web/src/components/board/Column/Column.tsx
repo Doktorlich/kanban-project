@@ -45,7 +45,7 @@ export default function Column({ children, countTasks, column }: ColumnProps) {
                     errorMessage={mutation.error?.message}
                 />
             )}
-            <section className={classes.column} ref={setNodeRef}>
+            <section className={classes.column} ref={setNodeRef} data-testid="column">
                 <div className={classes["container"]}>
                     <header className={classes["column__header"]}>
                         <span className={classes["column__header-count"]}>

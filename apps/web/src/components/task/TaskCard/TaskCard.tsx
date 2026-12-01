@@ -25,9 +25,21 @@ export default function TaskCard({ task, href, isDragDisabled }: TaskCardProps) 
         opacity: isDragging ? 0.5 : 1,
     };
     return (
-        <li className={classes["task-card__item"]} ref={setNodeRef} style={style} onDragStart={e => e.preventDefault()}>
+        <li
+            className={classes["task-card__item"]}
+            ref={setNodeRef}
+            style={style}
+            data-testid="task-card"
+            onDragStart={e => e.preventDefault()}
+        >
             {!isDragDisabled && (
-                <GripVertical size={36} className={classes["task-card__grip"]} {...attributes} {...listeners} />
+                <GripVertical
+                    size={36}
+                    className={classes["task-card__grip"]}
+                    {...attributes}
+                    {...listeners}
+                    aria-label="Drag task"
+                />
             )}
             <Link href={href} className={classes["task-card__link"]}>
                 <TaskCardView task={task} />

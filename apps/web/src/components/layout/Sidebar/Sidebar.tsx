@@ -50,6 +50,7 @@ export default function Sidebar() {
                         variant={"secondary"}
                         onClick={handleLogout}
                         disabled={mutation.isPending}
+                        aria-label="Log out"
                     >
                         <LogOut size={16} />
                     </Button>
