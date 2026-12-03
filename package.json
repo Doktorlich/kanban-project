@@ -9,7 +9,8 @@
         "test:e2e": "npm run e2e:db && playwright test",
         "server": "npm run dev --workspace=apps/api",
         "client": "npm run dev --workspace=apps/web",
-        "sort-css": "npx stylelint \"apps/web/src/**/*.scss\" --fix"
+        "sort-css": "npx stylelint \"apps/web/src/**/*.scss\" --fix",
+        "lint": "eslint ."
     },
     "keywords": [],
     "author": "",
