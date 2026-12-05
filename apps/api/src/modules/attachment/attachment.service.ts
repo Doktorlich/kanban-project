@@ -1,9 +1,9 @@
 import path from "node:path";
-import fs from "node:fs";
+import { randomUUID } from "node:crypto";
 import type { TaskAttachment } from "@myapp/shared-types";
 import { prisma } from "../../prisma";
-import { getUploadPath, removeUploadedFile } from "../../lib/upload";
-import { UPLOAD_DIR } from "../../lib/upload";
+import { getExtensionByMime } from "../../lib/upload";
+import { saveStoredFile, readStoredFile, removeStoredFile } from "../../lib/blob-storage";
 
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".webp", ".gif"]);
 type AttachmentRow = { id: number; fileName: string; fileUrl: string; fileSize: number; createdAt: Date };
@@ -41,25 +41,28 @@ export async function createAttachment(
     taskId: number,
     file: Express.Multer.File,
 ): Promise<TaskAttachment> {
-    try {
-        const task = await prisma.task.findFirst({
-            where: { id: taskId, column: { boardId } },
-            select: { id: true },
-        });
-        if (!task) throw new Error("Task not found");
+    const task = await prisma.task.findFirst({
+        where: { id: taskId, column: { boardId } },
+        select: { id: true },
+    });
+    if (!task) throw new Error("Task not found");
 
+    const storedName = `${randomUUID()}.${getExtensionByMime(file.mimetype) ?? "bin"}`;
+    await saveStoredFile(storedName, file.buffer, file.mimetype);
+
+    try {
         const attachment = await prisma.attachment.create({
             data: {
                 taskId,
                 fileName: decodeFileName(file.originalname),
-                fileUrl: file.filename,
+                fileUrl: storedName,
                 fileSize: file.size,
             },
         });
         return toTaskAttachment(attachment);
     } catch (error) {
-        // К этому моменту multer уже записал файл на диск, поэтому при любой ошибке его нужно удалить.
-        await removeUploadedFile(file.filename);
+        // Файл уже в хранилище, а запись в базе не создалась: убираем его.
+        await removeStoredFile(storedName);
         throw error;
     }
 }
@@ -71,7 +74,8 @@ export async function getAttachmentFile(boardId: number, taskId: number, attachm
     if (!attachment) throw new Error("Attachment not found");
 
     return {
-        filePath: getUploadPath(attachment.fileUrl),
+        stream: await readStoredFile(attachment.fileUrl),
+        storedName: attachment.fileUrl,
         fileName: attachment.fileName,
         isImage: isImageFile(attachment.fileUrl),
     };
@@ -84,17 +88,5 @@ export async function deleteAttachment(boardId: number, taskId: number, attachme
     if (!existing) throw new Error("Attachment not found");
 
     await prisma.attachment.delete({ where: { id: attachmentId } });
-    await removeUploadedFile(existing.fileUrl);
-}
-// Удаляет файлы из папки uploads, на которые не ссылается ни одна запись Attachment.
-export async function removeOrphanUploads(): Promise<void> {
-    const [filesOnDisk, rows] = await Promise.all([
-        fs.promises.readdir(UPLOAD_DIR),
-        prisma.attachment.findMany({ select: { fileUrl: true } }),
-    ]);
-
-    const knownFiles = new Set(rows.map(row => row.fileUrl));
-    const orphans = filesOnDisk.filter(name => !knownFiles.has(name));
-
-    await Promise.all(orphans.map(name => removeUploadedFile(name)));
+    await removeStoredFile(existing.fileUrl);
 }
