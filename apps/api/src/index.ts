@@ -14,7 +14,6 @@ import { taskDetailRouter, taskRouter } from "./modules/task/task.routes";
 import { priorityRouter } from "./modules/priority/priority.routes";
 import { commentRouter } from "./modules/comment/comment.routes";
 import { attachmentRouter } from "./modules/attachment/attachment.routes";
-import { removeOrphanUploads } from "./modules/attachment/attachment.service";
 import { CLIENT_URL, PORT } from "./lib/config";
 
 const app = express();
@@ -51,5 +50,4 @@ httpServer.on("error", error => {
 
 httpServer.listen(PORT, () => {
     console.log("Server is running");
-    removeOrphanUploads().catch(error => console.error("Failed to clean uploads", error));
 });
