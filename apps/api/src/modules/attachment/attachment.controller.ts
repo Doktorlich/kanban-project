@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as attachmentService from "./attachment.service";
 import { emitBoardChanged } from "../../socket/emit";
+import path from "node:path";
 
 export async function getAll(req: Request, res: Response) {
     const { boardId, taskId } = req.params;
@@ -15,7 +16,7 @@ export async function getAll(req: Request, res: Response) {
 export async function download(req: Request, res: Response) {
     const { boardId, taskId, attachmentId } = req.params;
     try {
-        const { filePath, fileName, isImage } = await attachmentService.getAttachmentFile(
+        const { stream, storedName, fileName, isImage } = await attachmentService.getAttachmentFile(
             Number(boardId),
             Number(taskId),
             Number(attachmentId),
@@ -24,18 +25,20 @@ export async function download(req: Request, res: Response) {
         // Запрещаем браузеру "угадывать" тип содержимого по самому файлу.
         res.setHeader("X-Content-Type-Options", "nosniff");
 
-        // Ошибка чтения файла (например, его нет на диске) приходит сюда.
-        const onFileError = (error: Error | null) => {
-            if (error && !res.headersSent) {
-                res.status(404).json({ message: "File not found" });
-            }
-        };
-
         if (isImage) {
-            res.sendFile(filePath, onFileError); // открывается прямо в <img>
+            res.type(path.extname(storedName)); // открывается прямо в <img>
         } else {
-            res.download(filePath, fileName, onFileError); // скачивается с оригинальным именем
+            res.attachment(fileName); // скачивается с оригинальным именем
         }
+
+        stream.on("error", () => {
+            if (!res.headersSent) {
+                res.status(404).json({ message: "File not found" });
+            } else {
+                res.destroy();
+            }
+        });
+        stream.pipe(res);
     } catch (error) {
         res.status(404).json({ message: (error as Error).message });
     }
