@@ -15,12 +15,13 @@ import { priorityRouter } from "./modules/priority/priority.routes";
 import { commentRouter } from "./modules/comment/comment.routes";
 import { attachmentRouter } from "./modules/attachment/attachment.routes";
 import { removeOrphanUploads } from "./modules/attachment/attachment.service";
+import { CLIENT_URL, PORT } from "./lib/config";
 
 const app = express();
 
 app.use(
     cors({
-        origin: "http://localhost:3000",
+        origin: CLIENT_URL,
         credentials: true,
         allowedHeaders: ["Content-Type", "X-Socket-Id"],
     }),
@@ -48,7 +49,7 @@ httpServer.on("error", error => {
     console.log("Failed running server", error.message);
 });
 
-httpServer.listen(8080, () => {
+httpServer.listen(PORT, () => {
     console.log("Server is running");
     removeOrphanUploads().catch(error => console.error("Failed to clean uploads", error));
 });

@@ -4,12 +4,13 @@ import type { ClientToServerEvents, ServerToClientEvents } from "@myapp/shared-t
 import { socketAuthMiddleware } from "./socket-auth";
 import { registerBoardHandlers } from "./board-handlers";
 import type { SocketData } from "./types";
+import { CLIENT_URL } from "../lib/config";
 
 let io: Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData> | null = null;
 
 export function initSocketServer(httpServer: HttpServer) {
     io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>(httpServer, {
-        cors: { origin: "http://localhost:3000", credentials: true },
+        cors: { origin: CLIENT_URL, credentials: true },
     });
     io.use(socketAuthMiddleware);
     io.on("connection", socket => {
