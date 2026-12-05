@@ -1,15 +1,9 @@
-import path from "node:path";
-import fs from "node:fs";
-import { randomUUID } from "node:crypto";
 import multer from "multer";
 import type { NextFunction, Request, Response } from "express";
 import { ALLOWED_ATTACHMENT_TYPES, MAX_ATTACHMENT_SIZE_BYTES } from "@myapp/shared-types";
 
-export const UPLOAD_DIR = path.resolve(process.cwd(), "uploads");
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-
 // Расширение по mime-типу. Для неразрешённого типа вернёт undefined.
-function getExtensionByMime(mime: string): string | undefined {
+export function getExtensionByMime(mime: string): string | undefined {
     if (!Object.prototype.hasOwnProperty.call(ALLOWED_ATTACHMENT_TYPES, mime)) return undefined;
     return ALLOWED_ATTACHMENT_TYPES[mime as keyof typeof ALLOWED_ATTACHMENT_TYPES];
 }
@@ -23,13 +17,7 @@ export class FileTypeError extends Error {
 }
 
 const upload = multer({
-    storage: multer.diskStorage({
-        destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-        filename: (_req, file, cb) => {
-            const extension = getExtensionByMime(file.mimetype) ?? "bin";
-            cb(null, `${randomUUID()}.${extension}`);
-        },
-    }),
+    storage: multer.memoryStorage(),
     limits: { fileSize: MAX_ATTACHMENT_SIZE_BYTES },
     fileFilter: (_req, file, cb) => {
         if (getExtensionByMime(file.mimetype)) {
@@ -63,20 +51,4 @@ export function uploadSingleFile(req: Request, res: Response, next: NextFunction
         }
         next();
     });
-}
-
-// Полный путь к файлу на диске по его имени из базы (поле fileUrl).
-export function getUploadPath(storedName: string): string {
-    return path.join(UPLOAD_DIR, storedName);
-}
-
-// Удаление файла с диска. Ошибки не пробрасываем: неудавшаяся чистка не должна ломать запрос.
-export async function removeUploadedFile(storedName: string): Promise<void> {
-    try {
-        await fs.promises.unlink(getUploadPath(storedName));
-    } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-            console.error("Failed to remove uploaded file", error);
-        }
-    }
 }
