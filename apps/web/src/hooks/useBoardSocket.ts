@@ -6,6 +6,7 @@ import { connectSocket, disconnectSocket, socket } from "@/lib/socket";
 import { taskKeys } from "@/lib/task";
 import { commentKeys } from "@/lib/comment";
 import { attachmentKeys } from "@/lib/attachment";
+import { redirectToLogin, refreshSession } from "@/lib/session";
 
 export default function useBoardSocket(boardId: number, isDragging: boolean) {
     const queryClient = useQueryClient();
@@ -24,6 +25,9 @@ export default function useBoardSocket(boardId: number, isDragging: boolean) {
     }, [isDragging, boardId, queryClient]);
 
     useEffect(() => {
+        let isActive = true;
+        let retriedAfterRefresh = false;
+
         function handleBoardUpdate() {
             if (isDraggingRef.current) {
                 hasPendingUpdateRef.current = true;
@@ -40,22 +44,36 @@ export default function useBoardSocket(boardId: number, isDragging: boolean) {
             });
         }
 
-        function handleConnectError(error: Error) {
+        async function handleConnectError(error: Error) {
             console.warn("Socket connection error:", error.message);
+            // Access-кука протухла: обновляем токены и подключаемся один раз заново
+            if (error.message !== "Unauthorized" || retriedAfterRefresh) return;
+            retriedAfterRefresh = true;
+            const result = await refreshSession();
+            if (!isActive) return;
+            if (result === "ok") socket.connect();
+            else if (result === "expired") redirectToLogin();
+        }
+
+        function resetRetry() {
+            retriedAfterRefresh = false;
         }
 
         socket.on(SOCKET_EVENTS.TASKS_REORDERED, handleBoardUpdate);
         socket.on(SOCKET_EVENTS.BOARD_CHANGED, handleBoardUpdate);
         socket.on("connect", joinBoard);
+        socket.on("connect", resetRetry);
         socket.on("connect_error", handleConnectError);
 
         connectSocket();
         if (socket.connected) joinBoard();
 
         return () => {
+            isActive = false;
             socket.off(SOCKET_EVENTS.TASKS_REORDERED, handleBoardUpdate);
             socket.off(SOCKET_EVENTS.BOARD_CHANGED, handleBoardUpdate);
             socket.off("connect", joinBoard);
+            socket.off("connect", resetRetry);
             socket.off("connect_error", handleConnectError);
             disconnectSocket();
         };
