@@ -15,6 +15,7 @@ import { priorityRouter } from "./modules/priority/priority.routes";
 import { commentRouter } from "./modules/comment/comment.routes";
 import { attachmentRouter } from "./modules/attachment/attachment.routes";
 import { CLIENT_URL, PORT } from "./lib/config";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 
 const app = express();
 
@@ -40,6 +41,8 @@ app.use("/workspaces/:workspaceId/boards/:boardId/tasks/:taskId/attachments", at
 app.get("/", (req: Request, res: Response) => {
     res.send("Hello World!");
 });
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 const httpServer = createServer(app);
 initSocketServer(httpServer);
