@@ -1,4 +1,5 @@
 import { prisma } from "../../prisma";
+import { NotFoundError } from "../../lib/errors";
 import { CreateColumnDto, UpdateColumnDto } from "./column.types";
 
 export async function createColumn(boardId: number, dto: CreateColumnDto) {
@@ -54,7 +55,7 @@ export async function getColumns(boardId: number) {
 export async function getColumnById(boardId: number, columnId: number) {
     const column = await prisma.column.findUnique({ where: { id: columnId, boardId } });
     if (!column) {
-        throw new Error("Column not found");
+        throw new NotFoundError("Column not found");
     }
     return column;
 }

@@ -3,6 +3,7 @@ import { prisma } from "../../prisma";
 import bcrypt from "bcrypt";
 import { REFRESH_TOKEN_TTL_MS, signAccessToken, signRefreshToken, verifyRefreshToken } from "../../lib/jwt";
 import { hashToken } from "../../lib/hash";
+import { ConflictError, UnauthorizedError } from "../../lib/errors";
 
 export async function registerUser(dto: RegisterDto) {
     const existingUser = await prisma.user.findFirst({
@@ -11,7 +12,7 @@ export async function registerUser(dto: RegisterDto) {
         },
     });
     if (existingUser) {
-        throw new Error("User with this email or username already exists");
+        throw new ConflictError("User with this email or username already exists");
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
@@ -35,12 +36,12 @@ export async function loginUser(dto: LoginDto) {
     });
 
     if (!user) {
-        throw new Error("Invalid email or password");
+        throw new UnauthorizedError("Invalid email or password");
     }
     const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
 
     if (!isPasswordValid) {
-        throw new Error("Invalid email or password");
+        throw new UnauthorizedError("Invalid email or password");
     }
     const accessToken = signAccessToken({ userId: user.id });
     const refreshToken = signRefreshToken({ userId: user.id });
@@ -69,7 +70,11 @@ export async function logoutUser(refreshTokenCookie: string) {
 }
 
 export async function validateSession(refreshTokenCookie: string) {
-    verifyRefreshToken(refreshTokenCookie);
+    try {
+        verifyRefreshToken(refreshTokenCookie);
+    } catch {
+        throw new UnauthorizedError("Invalid or expired refresh token");
+    }
 
     const refreshToken = await prisma.refreshToken.findUnique({
         where: {
@@ -78,11 +83,11 @@ export async function validateSession(refreshTokenCookie: string) {
     });
 
     if (!refreshToken) {
-        throw new Error("Session not found");
+        throw new UnauthorizedError("Session not found");
     }
 
     if (refreshToken.revokedAt !== null) {
-        throw new Error("Session was revoked");
+        throw new UnauthorizedError("Session was revoked");
     }
 
     const { tokenHash: _, ...safeRefreshToken } = refreshToken;

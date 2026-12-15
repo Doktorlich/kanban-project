@@ -1,6 +1,7 @@
 import { prisma } from "../../prisma";
 import { CreateTaskDto, ReorderTasksDto, UpdateTaskDto } from "./task.types";
 import { publicUserSelect } from "../../lib/prisma-selects";
+import { BadRequestError, NotFoundError } from "../../lib/errors";
 
 export async function createTask(columnId: number, creatorId: number, dto: CreateTaskDto) {
     const lastTask = await prisma.task.findFirst({
@@ -46,7 +47,7 @@ export async function getTaskById(boardId: number, taskId: number) {
         },
     });
     if (!task) {
-        throw new Error("Task not found");
+        throw new NotFoundError("Task not found");
     }
     return { ...task, owners: task.owners.map(o => o.user) };
 }
@@ -80,10 +81,10 @@ export async function reorderTasks(boardId: number, dto: ReorderTasksDto) {
     const taskIds = dto.columns.flatMap(c => c.taskIds);
 
     if (new Set(columnIds).size !== columnIds.length) {
-        throw new Error("Duplicate column ids");
+        throw new BadRequestError("Duplicate column ids");
     }
     if (new Set(taskIds).size !== taskIds.length) {
-        throw new Error("Duplicate task ids");
+        throw new BadRequestError("Duplicate task ids");
     }
 
     const columnCount = await prisma.column.count({
@@ -93,7 +94,7 @@ export async function reorderTasks(boardId: number, dto: ReorderTasksDto) {
         },
     });
     if (columnCount !== columnIds.length) {
-        throw new Error("Column not found");
+        throw new NotFoundError("Column not found");
     }
 
     const tasks = await prisma.task.findMany({
@@ -101,7 +102,7 @@ export async function reorderTasks(boardId: number, dto: ReorderTasksDto) {
         select: { id: true, updatedAt: true },
     });
     if (tasks.length !== taskIds.length) {
-        throw new Error("Task not found");
+        throw new NotFoundError("Task not found");
     }
 
     const updatedAtById = new Map(tasks.map(t => [t.id, t.updatedAt]));

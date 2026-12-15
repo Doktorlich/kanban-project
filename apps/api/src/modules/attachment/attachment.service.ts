@@ -4,6 +4,7 @@ import type { TaskAttachment } from "@myapp/shared-types";
 import { prisma } from "../../prisma";
 import { getExtensionByMime } from "../../lib/upload";
 import { saveStoredFile, readStoredFile, removeStoredFile } from "../../lib/blob-storage";
+import { NotFoundError } from "../../lib/errors";
 
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".webp", ".gif"]);
 type AttachmentRow = { id: number; fileName: string; fileUrl: string; fileSize: number; createdAt: Date };
@@ -45,7 +46,7 @@ export async function createAttachment(
         where: { id: taskId, column: { boardId } },
         select: { id: true },
     });
-    if (!task) throw new Error("Task not found");
+    if (!task) throw new NotFoundError("Task not found");
 
     const storedName = `${randomUUID()}.${getExtensionByMime(file.mimetype) ?? "bin"}`;
     await saveStoredFile(storedName, file.buffer, file.mimetype);
@@ -71,7 +72,7 @@ export async function getAttachmentFile(boardId: number, taskId: number, attachm
     const attachment = await prisma.attachment.findFirst({
         where: { id: attachmentId, taskId, task: { column: { boardId } } },
     });
-    if (!attachment) throw new Error("Attachment not found");
+    if (!attachment) throw new NotFoundError("Attachment not found");
 
     return {
         stream: await readStoredFile(attachment.fileUrl),
@@ -85,7 +86,7 @@ export async function deleteAttachment(boardId: number, taskId: number, attachme
         where: { id: attachmentId, taskId, task: { column: { boardId } } },
         select: { id: true, fileUrl: true },
     });
-    if (!existing) throw new Error("Attachment not found");
+    if (!existing) throw new NotFoundError("Attachment not found");
 
     await prisma.attachment.delete({ where: { id: attachmentId } });
     await removeStoredFile(existing.fileUrl);

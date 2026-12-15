@@ -17,6 +17,7 @@ vi.mock("../../prisma", () => ({
 }));
 
 import { reorderTasks } from "./task.service";
+import { BadRequestError, NotFoundError } from "../../lib/errors";
 
 const BOARD_ID = 10;
 
@@ -129,5 +130,55 @@ describe("reorderTasks", () => {
         expect(mocks.transaction).toHaveBeenCalledWith([
             { where: { id: 7 }, data: { columnId: 2, position: 0, updatedAt } },
         ]);
+    });
+});
+
+// Тип ошибки задаёт HTTP-статус (400 или 404), поэтому проверяем не только текст, но и класс
+describe("reorderTasks error types", () => {
+    beforeEach(() => {
+        vi.resetAllMocks();
+    });
+
+    it("throws BadRequestError for duplicate column ids", async () => {
+        const error = await reorderTasks(BOARD_ID, {
+            columns: [
+                { columnId: 1, taskIds: [1] },
+                { columnId: 1, taskIds: [2] },
+            ],
+        }).catch((thrown: unknown) => thrown);
+
+        expect(error).toBeInstanceOf(BadRequestError);
+    });
+
+    it("throws BadRequestError for duplicate task ids", async () => {
+        const error = await reorderTasks(BOARD_ID, {
+            columns: [
+                { columnId: 1, taskIds: [5] },
+                { columnId: 2, taskIds: [5] },
+            ],
+        }).catch((thrown: unknown) => thrown);
+
+        expect(error).toBeInstanceOf(BadRequestError);
+    });
+
+    it("throws NotFoundError for a column outside the board", async () => {
+        mocks.columnCount.mockResolvedValue(0);
+
+        const error = await reorderTasks(BOARD_ID, { columns: [{ columnId: 1, taskIds: [1] }] }).catch(
+            (thrown: unknown) => thrown,
+        );
+
+        expect(error).toBeInstanceOf(NotFoundError);
+    });
+
+    it("throws NotFoundError for a task outside the board", async () => {
+        mocks.columnCount.mockResolvedValue(1);
+        mocks.taskFindMany.mockResolvedValue([]);
+
+        const error = await reorderTasks(BOARD_ID, { columns: [{ columnId: 1, taskIds: [5] }] }).catch(
+            (thrown: unknown) => thrown,
+        );
+
+        expect(error).toBeInstanceOf(NotFoundError);
     });
 });

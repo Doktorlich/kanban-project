@@ -3,12 +3,8 @@ import { createBoard, deleteBoard, getBoardById, getUserBoards, updateBoard } fr
 
 export async function create(req: Request, res: Response) {
     const { workspaceId } = req.params;
-    try {
-        const board = await createBoard(Number(workspaceId), req.body);
-        res.status(201).json(board);
-    } catch (error) {
-        res.status(400).json({ message: (error as Error).message });
-    }
+    const board = await createBoard(Number(workspaceId), req.body);
+    res.status(201).json(board);
 }
 
 export async function getAll(req: Request, res: Response) {
@@ -19,28 +15,16 @@ export async function getAll(req: Request, res: Response) {
 
 export async function getOne(req: Request, res: Response) {
     const { boardId } = req.params;
-    try {
-        const board = await getBoardById(Number(boardId));
-        res.status(200).json(board);
-    } catch (error) {
-        res.status(404).json({ message: (error as Error).message });
-    }
+    const board = await getBoardById(Number(boardId));
+    res.status(200).json(board);
 }
 export async function update(req: Request, res: Response) {
     const { boardId } = req.params;
-    try {
-        const board = await updateBoard(Number(boardId), req.body);
-        res.status(200).json(board);
-    } catch (error) {
-        res.status(400).json({ message: (error as Error).message });
-    }
+    const board = await updateBoard(Number(boardId), req.body);
+    res.status(200).json(board);
 }
 export async function remove(req: Request, res: Response) {
     const { boardId } = req.params;
-    try {
-        await deleteBoard(Number(boardId));
-        res.status(204).send();
-    } catch (error) {
-        res.status(400).json({ message: (error as Error).message });
-    }
+    await deleteBoard(Number(boardId));
+    res.status(204).send();
 }

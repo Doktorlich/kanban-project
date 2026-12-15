@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { put, get, del } from "@vercel/blob";
+import { NotFoundError } from "./errors";
 
 const FOLDER = "attachments";
 
@@ -14,7 +15,7 @@ export async function saveStoredFile(storedName: string, content: Buffer, conten
 
 export async function readStoredFile(storedName: string): Promise<Readable> {
     const result = await get(toPathname(storedName), { access: "private" });
-    if (!result?.stream) throw new Error("File not found");
+    if (!result?.stream) throw new NotFoundError("File not found");
     return Readable.fromWeb(result.stream as unknown as WebReadableStream);
 }
 

@@ -1,6 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
-import { Prisma } from "../generated/prisma/client";
 import { AppError } from "../lib/errors";
+
+// Код ошибки Prisma. Проверяем по имени, а не через instanceof от сгенерированного клиента:
+// так middleware и его тесты не зависят от `prisma generate`.
+function getPrismaErrorCode(error: unknown): string | undefined {
+    if (error instanceof Error && error.name === "PrismaClientKnownRequestError" && "code" in error) {
+        return String(error.code);
+    }
+    return undefined;
+}
 
 export function notFoundHandler(_req: Request, res: Response) {
     res.status(404).json({ message: "Route not found" });
@@ -13,15 +21,14 @@ export function errorHandler(error: unknown, _req: Request, res: Response, _next
         return;
     }
 
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === "P2025") {
-            res.status(404).json({ message: "Resource not found" });
-            return;
-        }
-        if (error.code === "P2002") {
-            res.status(409).json({ message: "Resource already exists" });
-            return;
-        }
+    const prismaCode = getPrismaErrorCode(error);
+    if (prismaCode === "P2025") {
+        res.status(404).json({ message: "Resource not found" });
+        return;
+    }
+    if (prismaCode === "P2002") {
+        res.status(409).json({ message: "Resource already exists" });
+        return;
     }
 
     // Битый JSON в теле запроса (ошибка express.json)

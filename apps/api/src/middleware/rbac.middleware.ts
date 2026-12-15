@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { prisma } from "../prisma";
+import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from "../lib/errors";
 
 type ResourceType = "workspace" | "board";
 
@@ -22,21 +23,18 @@ export function requireRole(resourceType: ResourceType, allowedRoles: string[]) 
     return async (req: Request, res: Response, next: NextFunction) => {
         const userId = req.userId;
         if (!userId) {
-            res.status(401).json({ message: "Not authenticated" });
-            return;
+            throw new UnauthorizedError();
         }
 
         const resourceIdParam = resourceType === "workspace" ? req.params.workspaceId : req.params.boardId;
         const resourceId = Number(resourceIdParam);
         if (!resourceIdParam || Number.isNaN(resourceId)) {
-            res.status(400).json({ message: `Invalid ${resourceType} id` });
-            return;
+            throw new BadRequestError(`Invalid ${resourceType} id`);
         }
 
         const workspaceId = await resolveWorkspaceId(resourceType, resourceId);
         if (!workspaceId) {
-            res.status(404).json({ message: "Resource not found" });
-            return;
+            throw new NotFoundError();
         }
 
         const member = await prisma.workspaceMember.findFirst({
@@ -47,13 +45,11 @@ export function requireRole(resourceType: ResourceType, allowedRoles: string[]) 
         });
 
         if (!member) {
-            res.status(403).json({ message: "You are not a member of this workspace" });
-            return;
+            throw new ForbiddenError("You are not a member of this workspace");
         }
 
         if (!allowedRoles.includes(member.role)) {
-            res.status(403).json({ message: "Insufficient permissions" });
-            return;
+            throw new ForbiddenError();
         }
         next();
     };

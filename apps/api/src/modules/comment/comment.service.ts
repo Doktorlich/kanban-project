@@ -1,13 +1,14 @@
 import { prisma } from "../../prisma";
 import { UpdateCommentDto, CreateCommentDto } from "./comment.types";
 import { publicUserSelect } from "../../lib/prisma-selects";
+import { NotFoundError } from "../../lib/errors";
 
 export async function createComment(boardId: number, taskId: number, userId: number, dto: CreateCommentDto) {
     const task = await prisma.task.findFirst({
         where: { id: taskId, column: { boardId } },
         select: { id: true },
     });
-    if (!task) throw new Error("Task not found");
+    if (!task) throw new NotFoundError("Task not found");
     const comment = await prisma.comment.create({
         data: { taskId, userId, text: dto.text },
         include: { user: { select: publicUserSelect } },
@@ -38,7 +39,7 @@ export async function updateComment(
         where: { id: commentId, taskId, userId, task: { column: { boardId } } },
         select: { id: true },
     });
-    if (!existing) throw new Error("Comment not found");
+    if (!existing) throw new NotFoundError("Comment not found");
 
     const comment = await prisma.comment.update({
         where: { id: commentId },
@@ -53,7 +54,7 @@ export async function deleteComment(boardId: number, taskId: number, commentId: 
         where: { id: commentId, taskId, userId, task: { column: { boardId } } },
         select: { id: true },
     });
-    if (!existing) throw new Error("Comment not found");
+    if (!existing) throw new NotFoundError("Comment not found");
 
     await prisma.comment.delete({ where: { id: commentId } });
 }

@@ -1,5 +1,6 @@
 import { CreateWorkspaceDto, UpdateWorkspaceDto } from "./workspace.types";
 import { prisma } from "../../prisma";
+import { NotFoundError } from "../../lib/errors";
 
 export async function createWorkspace(userId: number, dto: CreateWorkspaceDto) {
     return prisma.workspace.create({
@@ -40,7 +41,7 @@ export async function getWorkspaceById(workspaceId: number) {
         },
     });
     if (!workspace) {
-        throw new Error("Workspace not found");
+        throw new NotFoundError("Workspace not found");
     }
     return workspace;
 }

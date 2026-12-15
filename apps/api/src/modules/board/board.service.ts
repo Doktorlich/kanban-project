@@ -1,4 +1,5 @@
 import { prisma } from "../../prisma";
+import { NotFoundError } from "../../lib/errors";
 import { CreateBoardDto, UpdateBoardDto } from "./board.types";
 
 export async function getUserBoards(workspaceId: number, userId: number) {
@@ -30,7 +31,7 @@ export async function getBoardById(boardId: number) {
         },
     });
     if (!board) {
-        throw new Error("Board not found");
+        throw new NotFoundError("Board not found");
     }
     return board;
 }
