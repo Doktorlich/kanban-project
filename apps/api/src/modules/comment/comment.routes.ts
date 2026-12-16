@@ -4,8 +4,10 @@ import { requireRole } from "../../middleware/rbac.middleware";
 import * as commentController from "./comment.controller";
 import { commentSchema } from "@myapp/shared-types";
 import { validate } from "../../middleware/validate.middleware";
+import { validateIdParams } from "../../middleware/id-params.middleware";
 
 export const commentRouter = Router({ mergeParams: true });
+validateIdParams(commentRouter, "commentId");
 
 commentRouter.post(
     "/",

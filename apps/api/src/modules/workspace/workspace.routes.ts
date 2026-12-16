@@ -4,8 +4,10 @@ import { requireRole } from "../../middleware/rbac.middleware";
 import { validate } from "../../middleware/validate.middleware";
 import * as workspaceController from "./workspace.controller";
 import { workspaceSchema } from "@myapp/shared-types";
+import { validateIdParams } from "../../middleware/id-params.middleware";
 
 export const workspaceRouter = Router();
+validateIdParams(workspaceRouter, "workspaceId");
 
 workspaceRouter.post("/", requireAuth, validate(workspaceSchema.workspaceSchema), workspaceController.create);
 workspaceRouter.get("/", requireAuth, workspaceController.getAll);

@@ -4,9 +4,11 @@ import { requireRole } from "../../middleware/rbac.middleware";
 import * as taskController from "./task.controller";
 import { taskSchema } from "@myapp/shared-types";
 import { validate } from "../../middleware/validate.middleware";
+import { validateIdParams } from "../../middleware/id-params.middleware";
 
 export const taskRouter = Router({ mergeParams: true });
 export const taskDetailRouter = Router({ mergeParams: true });
+validateIdParams(taskDetailRouter, "taskId");
 
 taskRouter.post(
     "/",
