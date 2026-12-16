@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Button from "@/components/ui/Button/Button";
-import Input from "@/components/ui/Input/Input";
 import NavList from "@/components/layout/NavList/NavList";
 import classes from "./Sidebar.module.scss";
 import { LogOut } from "lucide-react";
@@ -32,7 +31,6 @@ export default function Sidebar() {
                         <span className={classes["top-logo__logo-img"]}>K</span>
                         <span className={classes["top-logo__name"]}>Kanban</span>
                     </Link>
-                    <Input type={"search"} className={classes.search} placeholder={"Search..."} variant={"search"} />
                     <NavList />
                 </div>
                 <div className={classes["user-block"]}>

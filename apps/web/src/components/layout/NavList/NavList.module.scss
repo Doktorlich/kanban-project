@@ -29,6 +29,17 @@
     color: v.$color-text-primary;
     text-decoration: none;
 
+    &--active {
+        background-color: v.$color-accent-light;
+        border-color: v.$color-accent;
+
+        color: v.$color-accent-dark;
+
+        .nav__icon {
+            color: v.$color-accent-dark;
+        }
+    }
+
     &:hover {
         border: 1px solid v.$color-accent;
     }
