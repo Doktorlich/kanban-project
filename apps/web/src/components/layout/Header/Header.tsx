@@ -1,9 +1,9 @@
 "use client";
 
-import Button from "@/components/ui/Button/Button";
+// import Button from "@/components/ui/Button/Button";
 import classes from "./Header.module.scss";
-import { Share, Menu } from "lucide-react";
-import SearchToggle from "@/components/layout/SearchToggle/SearchToggle";
+import { Menu } from "lucide-react";
+// import SearchToggle from "@/components/layout/SearchToggle/SearchToggle";
 import { useSidebar } from "@/components/layout/SidebarContext";
 
 export default function Header() {
@@ -15,13 +15,14 @@ export default function Header() {
                 <Menu size={20} />
             </button>
             <h1 className={classes["header__title"]}>kanban dashboard</h1>
+            {/* Поиск и Share пока не работают, вернём вместе с реализацией
             <div className={classes["header__button-list"]}>
                 <SearchToggle />
                 <Button type={"button"} className={classes["header__share"]}>
                     Share
                     <Share size={14} />
                 </Button>
-            </div>
+            </div> */}
         </header>
     );
 }
