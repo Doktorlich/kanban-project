@@ -1,7 +1,12 @@
 import type { Request, Response } from "express";
-import { loginUser, logoutUser, registerUser, updateToken, validateSession } from "./auth.service";
+import { getCurrentUser, loginUser, logoutUser, registerUser, updateToken, validateSession } from "./auth.service";
 import { clearAuthCookies, setAuthCookies } from "../../lib/cookies";
 import { UnauthorizedError } from "../../lib/errors";
+
+export async function me(req: Request, res: Response) {
+    const user = await getCurrentUser(req.userId!);
+    res.status(200).json(user);
+}
 
 export async function register(req: Request, res: Response) {
     const user = await registerUser(req.body);

@@ -4,6 +4,15 @@ import bcrypt from "bcrypt";
 import { REFRESH_TOKEN_TTL_MS, signAccessToken, signRefreshToken, verifyRefreshToken } from "../../lib/jwt";
 import { hashToken } from "../../lib/hash";
 import { ConflictError, UnauthorizedError } from "../../lib/errors";
+import { publicUserSelect } from "../../lib/prisma-selects";
+
+export async function getCurrentUser(userId: number) {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: publicUserSelect });
+    if (!user) {
+        throw new UnauthorizedError("User not found");
+    }
+    return user;
+}
 
 export async function registerUser(dto: RegisterDto) {
     const existingUser = await prisma.user.findFirst({
