@@ -8,15 +8,21 @@ import { LogOut } from "lucide-react";
 import clsx from "clsx";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
-import { logoutUser } from "@/lib/auth";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getCurrentUser, logoutUser, userKeys } from "@/lib/auth";
 
 export default function Sidebar() {
     const { isOpen, close } = useSidebar();
     const router = useRouter();
+
+    const queryClient = useQueryClient();
+    const { data: currentUser } = useQuery({ queryKey: userKeys.me, queryFn: getCurrentUser, staleTime: Infinity });
+
     const mutation = useMutation({
         mutationFn: logoutUser,
         onSuccess: () => {
+            // Чистим кэш, иначе следующий вошедший без перезагрузки страницы увидит данные прошлого пользователя
+            queryClient.clear();
             router.push("/login");
         },
     });
@@ -36,10 +42,14 @@ export default function Sidebar() {
                 <div className={classes["user-block"]}>
                     <div className={classes["user-block__container"]}>
                         <hr className={classes["user-block__line"]} />
-                        <span className={classes["user-block__photo"]}>USER</span>
+                        <span className={classes["user-block__photo"]}>
+                            {currentUser?.username.charAt(0).toUpperCase()}
+                        </span>
                         <div className={classes["user-block__user-info"]}>
-                            <p className={classes["user-block__full-name"]}>My nickname</p>
-                            <p className={classes["user-block__role"]}>My role</p>
+                            <p className={classes["user-block__full-name"]}>{currentUser?.username}</p>
+                            <p className={classes["user-block__role"]}>
+                                {currentUser && `${currentUser.firstName} ${currentUser.lastName}`}
+                            </p>
                         </div>
                     </div>
                     <Button

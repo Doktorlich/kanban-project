@@ -44,7 +44,8 @@
 .sidebar__nav-menu {
     @include m.flex-direction-col;
     row-gap: 24px;
-    justify-content: space-between;}
+    justify-content: space-between;
+}
 
 .sidebar__nav-menu > nav {
     margin-top: 100px;
@@ -77,7 +78,6 @@
 }
 
 .search {
-
 }
 
 // --------------------------------------
@@ -97,7 +97,8 @@
 }
 
 .user-block__photo {
-    @include m.flex-vertical-center;
+    @include m.flex-center;
+    flex-shrink: 0;
 
     width: 40px;
     height: 40px;
