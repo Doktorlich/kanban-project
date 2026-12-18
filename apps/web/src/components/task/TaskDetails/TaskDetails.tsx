@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteTask, getTaskById, taskKeys } from "@/lib/task";
-import { columnKeys, getColumnById } from "@/lib/column";
+import { columnKeys, getColumnById, getColumns } from "@/lib/column";
 import queryState from "@/lib/query-state";
 import { useRef, useState } from "react";
 import useClickOutside from "@/hooks/useClickOutside";
@@ -17,6 +17,8 @@ import ConfirmModal from "@/components/ui/ConfirmModal/ConfirmModal";
 import CreateTaskModal from "@/components/task/CreateTaskModal/CreateTaskModal";
 import TaskComments from "@/components/task/TaskComments/TaskComments";
 import TaskAttachments from "@/components/task/TaskAttachments/TaskAttachments";
+import { boardKeys, getBoardById } from "@/lib/board";
+import EntityAvatar from "@/components/ui/EntityAvatar/EntityAvatar";
 
 interface TaskDetailsProps {
     isModal: boolean;
@@ -51,12 +53,16 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
         queryFn: () => getTaskById(Number(workspaceId), Number(boardId), Number(taskId)),
     });
 
-    const queryColumn = useQuery({
-        queryKey: columnKeys.detail(Number(queryTask.data?.columnId)),
-        queryFn: () => getColumnById(Number(workspaceId), Number(boardId), Number(queryTask.data?.columnId)),
-        enabled: !!queryTask.data?.columnId,
+    const queryColumns = useQuery({
+        queryKey: columnKeys.list(Number(boardId)),
+        queryFn: () => getColumns(Number(workspaceId), Number(boardId)),
     });
+    const column = queryColumns.data?.find(item => item.tasks.some(columnTask => columnTask.id === Number(taskId)));
 
+    const queryBoard = useQuery({
+        queryKey: boardKeys.detail(Number(boardId)),
+        queryFn: () => getBoardById(Number(workspaceId), Number(boardId)),
+    });
     const stateTask = queryState(queryTask, {
         emptyMessage: "Task not found",
     });
@@ -117,8 +123,9 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
                 )}
             </div>
             <div className={classes["task-card__actions"]}>
-                <p className={classes["task-card__priority"]}>{task.priority.name}</p>
-
+                <p className={classes["task-card__priority"]} style={{ backgroundColor: task.priority.color }}>
+                    {task.priority.name}
+                </p>
                 {isModal ? (
                     <CloseModalButton
                         className={classes["task-card__close-btn"]}
@@ -134,14 +141,13 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
 
             <div className={classes["task-card__header"]}>
                 <h2 className={classes["task-card__title"]}>{task.title}</h2>
-                {/*ХЛЕБНЫЕ КРОШКИ, РЕАЛИЗОВАТЬ ПОЗЖЕ, ВЫЯСНИТЬ КАК ЛУЧШЕ*/}
                 <div className={classes["task-card__breadcrumbs"]}>
                     <p className={classes["task-card__breadcrumb-item"]}>
-                        in board <span className={classes["task-card__breadcrumb-board"]}>BOARD</span>
+                        in board{" "}
+                        <span className={classes["task-card__breadcrumb-board"]}>{queryBoard.data?.title}</span>
                     </p>
                     <p className={classes["task-card__breadcrumb-item"]}>
-                        column
-                        <span className={classes["task-card__breadcrumb-column"]}>{queryColumn.data?.title}</span>
+                        column <span className={classes["task-card__breadcrumb-column"]}>{column?.title}</span>
                     </p>
                 </div>
             </div>
@@ -152,25 +158,24 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
                     <div className={classes["task-card__assignees-list"]}>
                         <ul className={classes["task-card__avatars"]}>
                             {task.owners.map(owner => (
-                                <li key={owner.id} className={classes["task-card__avatars-item"]}>
-                                    <span>{owner.username} </span>
+                                <li key={owner.id}>
+                                    <EntityAvatar str={owner.username} variant="user" title={owner.username} />
                                 </li>
                             ))}
                         </ul>
+                        {/* Добавление исполнителей пока не реализовано
                         <Button
                             variant={"ghost"}
                             type="button"
                             className={classes["task-card__add-btn"]}
                             aria-label={"Add assignees"}
-                        ></Button>
+                        ></Button> */}
                     </div>
                 </div>
 
                 <div className={classes["task-card__meta-item"]}>
                     <span className={classes["task-card__label"]}>Created</span>
                     <div className={classes["task-card__date-display"]}>
-                        {/*Заглушка временная*/}
-                        {/*<span className={classes["task-card__date-icon"]}>"ICON CALENDAR"</span>*/}
                         <Calendar size={20} className={classes["task-card__date-icon"]} />
                         <time dateTime={task.createdAt} className={classes["task-card__date-text"]}>
                             {formattedDate}
@@ -179,11 +184,11 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
                 </div>
             </div>
 
-            <div className={classes["task-card__field"]}>
-                <span className={classes["task-card__label"]}>Status</span>
-                {/*<Select options={statusOptions} defaultValue={task.status} className={classes["task-card__select"]} />*/}
-                SELECT
-            </div>
+            {/*<div className={classes["task-card__field"]}>*/}
+            {/*    <span className={classes["task-card__label"]}>Status</span>*/}
+            {/*    /!*<Select options={statusOptions} defaultValue={task.status} className={classes["task-card__select"]} />*!/*/}
+            {/*    SELECT*/}
+            {/*</div>*/}
 
             <div className={classes["task-card__field"]}>
                 <span className={classes["task-card__label"]}>Description</span>
@@ -198,16 +203,6 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
             <TaskAttachments />
             <hr className={classes["task-card__line"]} />
             <TaskComments />
-            {/*Можно реализовать данную кнопку:
-            при каком то изменении документа появляется блок Применить изменения или Отменить изменения
-            */}
-            {/*<div className={classes["task-card__button-list"]}>*/}
-            {/*    <p>ДИНАМИЧЕСКИЙ БЛОК</p>*/}
-            {/*    <Button type={"button"}>Apply change</Button>*/}
-            {/*    <Button variant={"danger"} type={"button"}>*/}
-            {/*        Cancel*/}
-            {/*    </Button>*/}
-            {/*</div>*/}
         </div>
     );
 }
