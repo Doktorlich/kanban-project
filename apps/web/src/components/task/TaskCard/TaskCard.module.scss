@@ -107,17 +107,6 @@
 }
 
 .owners__item {
-    @include m.flex-center;
-    width: 32px;
-    height: 32px;
-
-    background-color: v.$color-bg-primary;
-
-    border: 1px solid v.$color-accent;
-    border-radius: v.$radius-full;
-
-    font-size: v.$font-size-base;
-
     &:not(:first-child) {
         margin-left: -8px;
     }

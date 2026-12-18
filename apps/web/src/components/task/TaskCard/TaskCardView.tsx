@@ -1,5 +1,6 @@
 import classes from "./TaskCard.module.scss";
 import { Task } from "@myapp/shared-types";
+import EntityAvatar from "@/components/ui/EntityAvatar/EntityAvatar";
 
 export default function TaskCardView({ task }: { task: Task }) {
     return (
@@ -13,7 +14,7 @@ export default function TaskCardView({ task }: { task: Task }) {
                 <ul className={classes["owners__list"]}>
                     {task.owners.map(owner => (
                         <li key={owner.id} className={classes["owners__item"]}>
-                            USER
+                            <EntityAvatar str={owner.username} variant="user" title={owner.username} />
                         </li>
                     ))}
                 </ul>

@@ -1,0 +1,39 @@
+@use "../../../styles/variables" as v;
+
+.board-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$spacing-sm;
+  align-items: center;
+
+  margin-bottom: v.$spacing-md;
+
+  // Селекторы с двумя классами перебивают стили самих компонентов Select и Input,
+  // чтобы все три поля имели одну высоту, форму и рамку.
+  .board-controls__select {
+	height: 35px;
+
+	padding: 0 v.$spacing-md;
+
+	background-color: v.$color-bg-primary;
+	border: 2px solid v.$color-accent-light;
+	border-radius: v.$radius-full;
+
+	&:hover,
+	&:focus {
+	  border-color: v.$color-accent-dark;
+	}
+  }
+
+  .board-controls__search {
+	flex: 1 1 200px;
+	max-width: 280px;
+  }
+}
+
+.board-controls__hint {
+  margin: 0 0 v.$spacing-md;
+
+  font-size: v.$font-size-sm;
+  color: v.$color-text-secondary;
+}

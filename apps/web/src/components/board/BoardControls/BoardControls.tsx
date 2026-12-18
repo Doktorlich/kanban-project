@@ -8,6 +8,14 @@ import type { AppDispatch, RootState } from "@/store";
 import { useDispatch, useSelector } from "react-redux";
 import { getPriorities, priorityKeys } from "@/lib/priority";
 import { setPriorityFilter, setSearchQuery, setSortBy } from "@/store/boardFilters.slice";
+import Select from "@/components/ui/Select/Select";
+import Input from "@/components/ui/Input/Input";
+
+const SORT_OPTIONS = [
+    { value: "", label: "No sorting" },
+    { value: "updatedAt-desc", label: "Newest first" },
+    { value: "updatedAt-asc", label: "Oldest first" },
+];
 
 interface BoardControlsProps {
     isDragDisabled?: boolean;
@@ -17,23 +25,26 @@ export default function BoardControls({ isDragDisabled }: BoardControlsProps) {
     const { priorityId, sortBy, searchQuery } = useSelector((state: RootState) => state.boardFilters);
     const queryPriorities = useQuery({ queryKey: priorityKeys.all, queryFn: getPriorities, staleTime: Infinity });
 
+    const priorityOptions = [
+        { value: "", label: "All priorities" },
+        ...(queryPriorities.data ?? []).map(priority => ({ value: String(priority.id), label: priority.name })),
+    ];
+
     return (
         <>
             <div className={classes["board-controls"]}>
-                <select
+                <Select
+                    className={classes["board-controls__select"]}
+                    aria-label="Filter by priority"
                     value={priorityId ?? ""}
                     onChange={event =>
                         dispatch(setPriorityFilter(event.target.value ? Number(event.target.value) : null))
                     }
-                >
-                    <option value="">All priorities</option>
-                    {queryPriorities.data?.map(priority => (
-                        <option key={priority.id} value={priority.id}>
-                            {priority.name}
-                        </option>
-                    ))}
-                </select>
-                <select
+                    options={priorityOptions}
+                />
+                <Select
+                    className={classes["board-controls__select"]}
+                    aria-label="Sort tasks"
                     value={sortBy ?? ""}
                     onChange={event =>
                         dispatch(
@@ -44,19 +55,18 @@ export default function BoardControls({ isDragDisabled }: BoardControlsProps) {
                             ),
                         )
                     }
-                >
-                    <option value="">No sorting</option>
-                    <option value="updatedAt-desc">Newest first</option>
-                    <option value="updatedAt-asc">Oldest first</option>
-                </select>
-                <input
+                    options={SORT_OPTIONS}
+                />
+                <Input
+                    variant="search"
+                    className={classes["board-controls__search"]}
                     type="text"
                     placeholder="Search tasks..."
                     value={searchQuery}
                     onChange={event => dispatch(setSearchQuery(event.target.value))}
                 />
             </div>
-            {isDragDisabled && <p>Clear filters to enable drag and drop</p>}
+            {isDragDisabled && <p className={classes["board-controls__hint"]}>Clear filters to enable drag and drop</p>}
         </>
     );
 }
