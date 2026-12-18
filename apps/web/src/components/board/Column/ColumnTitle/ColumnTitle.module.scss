@@ -3,13 +3,20 @@
 @use "../../../../styles/mixins" as m;
 
 .column__title-view {
+    overflow: hidden;
+
     box-sizing: border-box;
+    min-width: 0; // без этого элемент внутри flex-шапки не сжимается и ломает её
+
+    margin: 0; // убираем стандартные отступы h3: высоту задаёт шапка
 
     padding: 4px 8px;
 
     border-radius: v.$radius-full;
 
     color: v.$color-bg-surface;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 
     transition: background-color 0.15s ease;
 
@@ -22,16 +29,23 @@
 
 .column__title-edit {
     display: flex;
+    flex: 1;
 
     align-items: center;
+    min-width: 0;
 }
 
+
 .column__input {
+    flex: 1;
+    min-width: 0;
+
     height: 25px;
 }
 
 .column__button-list {
     display: flex;
+    flex-shrink: 0;
 
     margin-left: 5px;
 

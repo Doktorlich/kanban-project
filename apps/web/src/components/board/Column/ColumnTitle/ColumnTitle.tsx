@@ -60,7 +60,7 @@ export default function ColumnTitle({ title, columnId }: ColumnTitleProps) {
     return (
         <>
             {!isEditing && (
-                <h3 className={classes["column__title-view"]} onClick={handleStartEdit}>
+                <h3 className={classes["column__title-view"]} onClick={handleStartEdit} title={title}>
                     {title}
                 </h3>
             )}
