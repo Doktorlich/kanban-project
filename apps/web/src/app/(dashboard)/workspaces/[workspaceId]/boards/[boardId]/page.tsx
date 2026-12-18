@@ -20,6 +20,8 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import TaskCardOverlay from "@/components/task/TaskCard/TaskCardOverlay";
 import useBoardDnd from "@/hooks/useBoardDnd";
 import useBoardSocket from "@/hooks/useBoardSocket";
+import { getWorkspaceById, workspaceKeys } from "@/lib/workspace";
+import Breadcrumbs from "@/components/ui/Breadcrumbs/Breadcrumbs";
 
 const DEFAULT_COLUMN_TITLE = { title: "NEW COLUMN" };
 export default function BoardsPage() {
@@ -33,7 +35,10 @@ export default function BoardsPage() {
         queryKey: boardKeys.detail(Number(boardId)),
         queryFn: () => getBoardById(Number(workspaceId), Number(boardId)),
     });
-
+    const queryWorkspace = useQuery({
+        queryKey: workspaceKeys.detail(Number(workspaceId)),
+        queryFn: () => getWorkspaceById(Number(workspaceId)),
+    });
     const createColumnMutation = useMutation({
         mutationFn: () => createColumn(Number(workspaceId), Number(boardId), DEFAULT_COLUMN_TITLE),
         onSuccess: () => {
@@ -112,6 +117,13 @@ export default function BoardsPage() {
     return (
         <div className={classes["board-page"]}>
             <header className={classes["board-page__header"]}>
+                <Breadcrumbs
+                    items={[
+                        { label: "Workspaces", href: "/workspaces" },
+                        { label: queryWorkspace.data?.title ?? "…", href: `/workspaces/${workspaceId}` },
+                        { label: queryBoard.data?.title ?? "" },
+                    ]}
+                />
                 <div className={classes["board-page__title-wrapper"]}>
                     <h2 className={classes["board-page__title"]}>{queryBoard.data?.title}</h2>
 

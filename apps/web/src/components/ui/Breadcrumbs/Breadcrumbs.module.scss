@@ -1,0 +1,48 @@
+@use "../../../styles/variables" as v;
+
+.breadcrumbs {
+  margin-bottom: v.$spacing-sm;
+}
+
+.breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: v.$spacing-xs;
+  align-items: center;
+
+  font-size: v.$font-size-sm;
+}
+
+.breadcrumbs__item {
+  display: flex;
+  gap: v.$spacing-xs;
+  align-items: center;
+  min-width: 0;
+
+  // Разделитель рисуем стилем, а не разметкой: скринридеру он не нужен
+  &:not(:first-child)::before {
+	color: v.$color-text-muted;
+
+	content: "/";
+  }
+}
+
+.breadcrumbs__link {
+  color: v.$color-text-secondary;
+  text-decoration: none;
+
+  &:hover {
+	color: v.$color-accent-dark;
+	text-decoration: underline;
+  }
+}
+
+.breadcrumbs__current {
+  overflow: hidden;
+
+  max-width: 240px;
+
+  color: v.$color-text-primary;
+  text-overflow: ellipsis; // длинное название обрезается многоточием
+  white-space: nowrap;
+}

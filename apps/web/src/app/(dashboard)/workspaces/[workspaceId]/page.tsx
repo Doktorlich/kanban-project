@@ -10,6 +10,7 @@ import { boardKeys, getBoards } from "@/lib/board";
 import { useState } from "react";
 import CreateBoardModal from "@/components/board/CreateBoardModal/CreateBoardModal";
 import queryState from "@/lib/query-state";
+import Breadcrumbs from "@/components/ui/Breadcrumbs/Breadcrumbs";
 
 export default function WorkspacePage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -67,7 +68,13 @@ export default function WorkspacePage() {
         <div className={classes["workspace"]}>
             <header className={classes["workspace-header"]}>
                 <div className={classes["workspace-header__title-block"]}>
-                    <h2 className={classes["workspace-header__title"]}>{queryWorkspace.data?.title}</h2>
+                    <Breadcrumbs
+                        items={[
+                            { label: "Workspaces", href: "/workspaces" },
+                            { label: queryWorkspace.data?.title ?? "" },
+                        ]}
+                    />
+                    <h2 className={classes["workspace-header__title"]}>{queryWorkspace.data?.title}</h2>{" "}
                 </div>
                 <Button
                     type={"button"}
