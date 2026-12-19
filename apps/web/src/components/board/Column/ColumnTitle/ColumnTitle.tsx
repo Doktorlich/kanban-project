@@ -11,15 +11,21 @@ import clsx from "clsx";
 interface ColumnTitleProps {
     title: string;
     columnId: number;
+    onEditingChange?: (isEditing: boolean) => void;
 }
 
-export default function ColumnTitle({ title, columnId }: ColumnTitleProps) {
+export default function ColumnTitle({ title, columnId, onEditingChange }: ColumnTitleProps) {
     const { workspaceId, boardId } = useParams();
     const queryClient = useQueryClient();
 
-    const [isEditing, setIsEditing] = useState(false);
+    const [isEditing, setIsEditingState] = useState(false);
     const [value, setValue] = useState(title);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    function setIsEditing(next: boolean) {
+        setIsEditingState(next);
+        onEditingChange?.(next);
+    }
 
     const updateColumnMutation = useMutation({
         mutationFn: () => updateColumn(Number(workspaceId), Number(boardId), columnId, { title: value.trim() }),

@@ -20,6 +20,7 @@ interface ColumnProps {
 export default function Column({ children, countTasks, column }: ColumnProps) {
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
+    const [isEditingTitle, setIsEditingTitle] = useState(false);
     const { setNodeRef } = useDroppable({
         id: `column-${column.id}`,
         data: { type: "column", columnId: column.id },
@@ -51,18 +52,22 @@ export default function Column({ children, countTasks, column }: ColumnProps) {
                         <span className={classes["column__header-count"]}>
                             <b>{countTasks}</b>
                         </span>
-                        <ColumnTitle title={column.title} columnId={column.id} />
+                        <ColumnTitle title={column.title} columnId={column.id} onEditingChange={setIsEditingTitle} />
 
-                        <Button
-                            variant={"ghost"}
-                            type={"button"}
-                            className={classes["column__create-board"]}
-                            aria-label={"Add task"}
-                            onClick={() => setIsCreateTaskOpen(true)}
-                        ></Button>
-                        <Button variant="danger" onClick={() => setIsConfirmOpen(true)}>
-                            <Trash size={24} />
-                        </Button>
+                        {!isEditingTitle && (
+                            <>
+                                <Button
+                                    variant={"ghost"}
+                                    type={"button"}
+                                    className={classes["column__create-board"]}
+                                    aria-label={"Add task"}
+                                    onClick={() => setIsCreateTaskOpen(true)}
+                                ></Button>
+                                <Button variant="danger" onClick={() => setIsConfirmOpen(true)}>
+                                    <Trash size={24} />
+                                </Button>
+                            </>
+                        )}
                     </header>
                 </div>
                 {children}
