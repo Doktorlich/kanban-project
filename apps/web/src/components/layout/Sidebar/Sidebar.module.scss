@@ -51,6 +51,38 @@
     margin-top: 100px;
 }
 
+.sidebar__close {
+    display: none; // на десктопе меню всегда видно, закрывать нечего
+
+    @include m.mobile {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 110; // выше панели меню (100) и затемнения (90)
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        width: 40px;
+        height: 40px;
+
+        background-color: v.$color-bg-surface;
+        border: 1px solid v.$color-accent-light;
+        border-radius: v.$radius-full;
+
+        color: v.$color-text-primary;
+
+        cursor: pointer;
+
+        &:hover {
+            border-color: v.$color-accent-dark;
+
+            color: v.$color-accent-dark;
+        }
+    }
+}
+
 .top-logo {
     @include m.flex-vertical-center;
     text-decoration: none;

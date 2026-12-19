@@ -24,19 +24,16 @@
 }
 
 .column__list{
-    overflow-x: auto;
-
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap: 10px;
+    align-items: start; // колонки не растягиваются по высоте самой высокой в ряду
     width: 100%;
 
 }
 
 .column__item{
-    flex: 1 1 300px;   // растёт и сжимается, стартовая ширина 300px
-    min-width: 280px;  // не уже этого
-    max-width: 600px;  // не шире этого
+    min-width: 0;
 }
 
 .board-column__list {

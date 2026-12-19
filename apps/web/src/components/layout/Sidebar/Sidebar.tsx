@@ -4,7 +4,7 @@ import Link from "next/link";
 import Button from "@/components/ui/Button/Button";
 import NavList from "@/components/layout/NavList/NavList";
 import classes from "./Sidebar.module.scss";
-import { LogOut } from "lucide-react";
+import { LogOut, X } from "lucide-react";
 import clsx from "clsx";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { useRouter } from "next/navigation";
@@ -65,6 +65,11 @@ export default function Sidebar() {
                 </div>
             </aside>
             {isOpen && <div className={classes.overlay} onClick={close} />}
+            {isOpen && (
+                <button type="button" className={classes["sidebar__close"]} onClick={close} aria-label="Close menu">
+                    <X size={20} />
+                </button>
+            )}
         </>
     );
 }
