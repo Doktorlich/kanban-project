@@ -2,6 +2,7 @@
 @use "../../../styles/mixins" as m;
 
 .textarea {
+    box-sizing: border-box;
     display: block;
     width: 100%;
     min-height: 100px; /* Чтобы по умолчанию поле не было слишком узким */

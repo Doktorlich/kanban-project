@@ -1,4 +1,5 @@
-import classes from "./CreateTaskModal.module.scss";
+import classes from "@/components/ui/Modal/ModalForm.module.scss";
+import Select from "@/components/ui/Select/Select";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Task, taskSchema } from "@myapp/shared-types";
@@ -55,33 +56,46 @@ export default function CreateTaskModal({ onClose, columnId, task }: CreateTaskM
         },
     });
     return (
-        <Modal onClose={onClose}>
+        <Modal onClose={onClose} size="sm">
             <form onSubmit={handleSubmit(data => mutation.mutate(data))} className={classes.form}>
                 <h3 className={classes["form__title"]}>{isEditMode ? "Update task" : "Create task"}</h3>
-                <InputLabel type={"text"} id={"title"} {...register("title")} className={classes["form__input"]}>
+
+                <InputLabel
+                    type={"text"}
+                    id={"title"}
+                    {...register("title")}
+                    className={classes["form__input"]}
+                    labelClassName={classes["form__field"]}
+                >
                     Write name title task
                 </InputLabel>
 
-                <select
-                    id="priorityId"
-                    defaultValue={task?.priority.id ?? ""}
-                    {...register("priorityId", { valueAsNumber: true })}
-                    className={classes["form__select"]}
-                >
-                    <option value="" disabled>
-                        Select priority
-                    </option>
-                    {queryPriorities.data?.map(priority => (
-                        <option key={priority.id} value={priority.id}>
-                            {priority.name}
-                        </option>
-                    ))}
-                </select>
+                <label htmlFor="priorityId" className={classes["form__field"]}>
+                    Priority
+                    <Select
+                        id="priorityId"
+                        defaultValue={task?.priority.id ?? ""}
+                        {...register("priorityId", { valueAsNumber: true })}
+                        className={classes["form__select"]}
+                        options={[
+                            { value: "", label: "Select priority", disabled: true },
+                            ...(queryPriorities.data ?? []).map(priority => ({
+                                value: String(priority.id),
+                                label: priority.name,
+                            })),
+                        ]}
+                    />
+                </label>
 
-                <Textarea id={"description"} {...register("description")} className={classes["form__description"]} />
-                {errors.title && <p>{errors.title.message}</p>}
-                {errors.description && <p>{errors.description.message}</p>}
-                {errors.priorityId && <p>{errors.priorityId.message}</p>}
+                <label htmlFor="description" className={classes["form__field"]}>
+                    Description
+                    <Textarea id={"description"} {...register("description")} className={classes["form__textarea"]} />
+                </label>
+
+                {errors.title && <p className={classes["form__error"]}>{errors.title.message}</p>}
+                {errors.description && <p className={classes["form__error"]}>{errors.description.message}</p>}
+                {errors.priorityId && <p className={classes["form__error"]}>{errors.priorityId.message}</p>}
+                {mutation.isError && <p className={classes["form__error"]}>{mutation.error.message}</p>}
 
                 <div className={classes["form__button-list"]}>
                     <Button type={"submit"} variant={"primary"} disabled={mutation.isPending}>

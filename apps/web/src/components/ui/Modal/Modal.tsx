@@ -8,9 +8,10 @@ import clsx from "clsx";
 interface ModalProps extends ComponentPropsWithoutRef<"dialog"> {
     children: ReactNode;
     onClose?: () => void;
+    size?: "sm" | "md";
 }
 
-export default function Modal({ className, children, onClose, ...props }: ModalProps) {
+export default function Modal({ className, children, onClose, size = "md", ...props }: ModalProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const router = useRouter();
 
@@ -18,7 +19,7 @@ export default function Modal({ className, children, onClose, ...props }: ModalP
         dialogRef.current?.showModal();
     }, []);
 
-    const modalClassName = clsx(classes.modal, className);
+    const modalClassName = clsx(classes.modal, size === "sm" && classes["modal--sm"], className);
     function handleClose() {
         if (onClose) {
             onClose();

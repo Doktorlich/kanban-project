@@ -1,6 +1,6 @@
 import Modal from "@/components/ui/Modal/Modal";
 import Button from "@/components/ui/Button/Button";
-import classes from "./ConfirmModal.module.scss";
+import classes from "@/components/ui/Modal/ModalForm.module.scss";
 
 interface ConfirmModalProps {
     title: string;
@@ -20,12 +20,12 @@ export default function ConfirmModal({
     errorMessage,
 }: ConfirmModalProps) {
     return (
-        <Modal onClose={onClose}>
-            <div className={classes["modal__container"]}>
-                <h3 className={classes["modal__title"]}>{title}</h3>
-                <p className={classes["modal__message"]}>{message}</p>
-                {errorMessage && <p className={classes.error}>{errorMessage}</p>}
-                <div className={classes["modal__buttons-action"]}>
+        <Modal onClose={onClose} size="sm">
+            <div className={classes.form}>
+                <h3 className={classes["form__title"]}>{title}</h3>
+                <p className={classes["form__message"]}>{message}</p>
+                {errorMessage && <p className={classes["form__error"]}>{errorMessage}</p>}
+                <div className={classes["form__button-list"]}>
                     <Button type={"button"} variant={"danger"} onClick={onConfirm} disabled={isPending}>
                         {isPending ? "Deleting..." : "Delete"}
                     </Button>

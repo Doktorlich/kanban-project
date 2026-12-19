@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { boardKeys, BoardPayload, createBoard, updateBoard } from "@/lib/board";
 import { useParams } from "next/navigation";
 import { Board, boardSchema } from "@myapp/shared-types";
-import classes from "./CreateBoardModal.module.scss";
+import classes from "@/components/ui/Modal/ModalForm.module.scss";
 import InputLabel from "@/components/ui/InputLabel/InputLabel";
 import Button from "@/components/ui/Button/Button";
 import { useForm } from "react-hook-form";
@@ -35,14 +35,20 @@ export default function CreateBoardModal({ onClose, board }: CreateBoardModalPro
     });
 
     return (
-        <Modal onClose={onClose}>
+        <Modal onClose={onClose} size="sm">
             <form onSubmit={handleSubmit(data => mutation.mutate(data))} className={classes.form}>
                 <h3 className={classes["form__title"]}>{isEditMode ? "Update board" : "Create board"}</h3>
-                <InputLabel type={"text"} id={"title"} {...register("title")} className={classes["form__input"]}>
+                <InputLabel
+                    type={"text"}
+                    id={"title"}
+                    {...register("title")}
+                    className={classes["form__input"]}
+                    labelClassName={classes["form__field"]}
+                >
                     Write name title board
                 </InputLabel>
-                {errors.title && <p>{errors.title.message}</p>}
-                {mutation.isError && <p>{mutation.error.message}</p>}
+                {errors.title && <p className={classes["form__error"]}>{errors.title.message}</p>}
+                {mutation.isError && <p className={classes["form__error"]}>{mutation.error.message}</p>}
 
                 <div className={classes["form__button-list"]}>
                     <Button type={"submit"} variant={"primary"} disabled={mutation.isPending}>

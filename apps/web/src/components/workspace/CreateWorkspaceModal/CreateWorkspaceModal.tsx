@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createWorkspace, updateWorkspace, workspaceKeys, type WorkspacePayload } from "@/lib/workspace";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import classes from "./CreateWorkspaceModal.module.scss";
+import classes from "@/components/ui/Modal/ModalForm.module.scss";
 import { Workspace, workspaceSchema } from "@myapp/shared-types";
 
 interface CreateWorkspaceModalProps {

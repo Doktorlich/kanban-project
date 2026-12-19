@@ -1,0 +1,82 @@
+@use "../../../styles/variables" as v;
+@use "../../../styles/mixins" as m;
+
+// Общие стили содержимого модальных окон: форма, заголовок, поля, ошибки и ряд кнопок.
+
+.form {
+  @include m.flex-direction-col;
+  gap: v.$spacing-md;
+
+  padding: v.$spacing-md;
+}
+
+.form__title {
+  margin: 0;
+
+  font-size: v.$font-size-lg;
+  color: v.$color-accent;
+  text-align: center;
+}
+
+.form__message {
+  margin: 0;
+
+  text-align: center;
+
+  overflow-wrap: break-word;
+}
+
+// Подпись над полем: текст сверху, поле под ним на всю ширину
+.form__field {
+  @include m.flex-direction-col;
+  gap: v.$spacing-xs;
+}
+
+.form__input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+// Двойной селектор нужен, чтобы перебить стили самих компонентов Select и Textarea
+.form__field .form__select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 35px;
+
+  padding: 0 5px;
+
+  background-color: v.$color-bg-primary;
+  border: 2px solid v.$color-accent-light;
+  border-radius: v.$radius-sm;
+
+  &:focus {
+	border-color: v.$color-accent-dark;
+
+	outline: none;
+  }
+}
+
+.form__field .form__textarea {
+  border: 2px solid v.$color-accent-light;
+
+  &:focus {
+	border-color: v.$color-accent-dark;
+
+	box-shadow: none;
+  }
+}
+
+.form__error {
+  margin: 0;
+
+  font-size: v.$font-size-sm;
+  color: v.$color-danger;
+}
+
+.form__button-list {
+  display: flex;
+  gap: v.$spacing-md;
+  justify-content: center;
+
+  margin-top: v.$spacing-sm;
+}
