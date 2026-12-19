@@ -3,7 +3,10 @@
 
 .task-card__item {
     position: relative;
+
+    min-width: 0;
 }
+
 
 .task-card__grip {
     position: absolute;
@@ -52,7 +55,8 @@
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-width: 300px;
+    min-width: 0;
+    max-width: 100%;
 
     padding: 10px;
 
@@ -63,6 +67,7 @@
 
     color: v.$color-text-secondary;
     text-decoration: none;
+    overflow-wrap: anywhere;
 
     &:hover {
         background: v.$color-bg-primary;

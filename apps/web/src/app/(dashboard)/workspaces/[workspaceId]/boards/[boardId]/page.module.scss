@@ -1,56 +1,58 @@
 @use "../../../../../../styles/variables" as v;
 @use "../../../../../../styles/mixins" as m;
 
-
 .workspace {
-
 }
 
 .board-page {
-
 }
 
 .board-page__header {
-
 }
 
 .board-page__title-wrapper {
-    @include m.flex-jc-space-b
-
+    @include m.flex-jc-space-b;
 }
 
 .board-page__title {
-
 }
 
-.column__list{
+.column__list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap: 10px;
-    align-items: start; // колонки не растягиваются по высоте самой высокой в ряду
-    width: 100%;
 
+    // align-items: start; // колонки не растягиваются по высоте самой высокой в ряду
+    width: 100%;
 }
 
-.column__item{
+.column__item {
     min-width: 0;
 }
 
 .board-column__list {
     @include m.flex-direction-col;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: v.$color-accent-light transparent;
+
     gap: 8px;
 
+    // Предел высоты: вся высота окна минус шапка и фильтры, но не меньше 320px
+    max-height: max(320px, calc(100vh - 360px));
+
+    padding-right: 4px; // место под полосу прокрутки, чтобы она не прилипала к карточкам
+
+    overscroll-behavior: contain; // прокрутка колонки не «передаётся» всей странице
+    @include m.flex-direction-col;
 }
 
 .board-column__item {
-
 }
 
 .board-column__item--empty {
     @include m.flex-center;
-
 }
 
 .board-column__empty-text {
-
 }
