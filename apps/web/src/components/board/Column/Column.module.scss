@@ -4,8 +4,9 @@
 .column {
     box-sizing: border-box;
     display: grid;
+    grid-template-columns: minmax(0, 1fr); // колонка сетки не шире контейнера, как бы ни растягивалось содержимое
     gap: 16px;
-    width: 100%;   // было: 344px — теперь тянется на всю ширину li
+    width: 100%;
 
     padding: 12px;
 
@@ -16,7 +17,7 @@
 }
 
 .container {
-
+    min-width: 0;
 }
 
 .column__header {

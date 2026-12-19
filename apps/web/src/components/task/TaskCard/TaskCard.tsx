@@ -33,13 +33,9 @@ export default function TaskCard({ task, href, isDragDisabled }: TaskCardProps) 
             onDragStart={e => e.preventDefault()}
         >
             {!isDragDisabled && (
-                <GripVertical
-                    size={36}
-                    className={classes["task-card__grip"]}
-                    {...attributes}
-                    {...listeners}
-                    aria-label="Drag task"
-                />
+                <div className={classes["task-card__grip"]} {...attributes} {...listeners} aria-label="Drag task">
+                    <GripVertical size={16} strokeWidth={1.5} />
+                </div>
             )}
             <Link href={href} className={classes["task-card__link"]}>
                 <TaskCardView task={task} />

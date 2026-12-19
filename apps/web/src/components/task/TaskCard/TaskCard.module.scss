@@ -5,16 +5,39 @@
     position: relative;
 }
 
-.task-card__grip{
+.task-card__grip {
     position: absolute;
-    top: 10px;
+    top: 0;
     right: 0;
+    bottom: 0;
 
-    opacity: 0.4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 28px;
+
+    background-image: radial-gradient(currentcolor 1px, transparent 1px);
+    background-size: 7px 7px;
+    border-radius: 0 v.$radius-sm v.$radius-sm 0;
+
+    color: v.$color-text-secondary;
+
+    opacity: 0.3;
+
+    transition:
+            opacity 0.15s ease,
+            background-color 0.15s ease;
     cursor: grab;
     touch-action: none;
 
+    svg {
+        display: none;
+    }
+
     &:hover {
+        background-color: rgba(v.$color-accent-dark, 0.08);
+
         color: v.$color-accent-dark;
 
         opacity: 0.9;
@@ -23,7 +46,6 @@
     &:active {
         cursor: grabbing;
     }
-
 }
 
 .task-card__link {
