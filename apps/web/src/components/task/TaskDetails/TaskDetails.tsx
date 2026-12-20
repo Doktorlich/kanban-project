@@ -106,10 +106,15 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
             {isEditOpen && <CreateTaskModal task={task} onClose={() => setIsEditOpen(false)} />}
 
             <div className={classes["three-dots"]} ref={ref}>
-                <MoreVertical
+                <button
+                    type="button"
+                    className={classes["three-dots__toggle"]}
                     onClick={() => setIsVisibleMenu(!isVisibleMenu)}
-                    className={classes["three-dots__dots"]}
-                />
+                    aria-label="Task actions"
+                    aria-expanded={isVisibleMenu}
+                >
+                    <MoreVertical size={20} />
+                </button>
 
                 {isVisibleMenu && (
                     <div className={classes["three-dots__buttons-block"]}>

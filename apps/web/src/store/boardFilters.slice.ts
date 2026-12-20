@@ -26,8 +26,9 @@ const boardFiltersSlice = createSlice({
         setSearchQuery: (state, action: PayloadAction<string>) => {
             state.searchQuery = action.payload;
         },
+        resetFilters: () => initialState,
     },
 });
 
-export const { setPriorityFilter, setSortBy, setSearchQuery } = boardFiltersSlice.actions;
+export const { setPriorityFilter, setSortBy, setSearchQuery, resetFilters } = boardFiltersSlice.actions;
 export default boardFiltersSlice.reducer;

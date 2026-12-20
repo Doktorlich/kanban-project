@@ -7,9 +7,10 @@ import { useQuery } from "@tanstack/react-query";
 import type { AppDispatch, RootState } from "@/store";
 import { useDispatch, useSelector } from "react-redux";
 import { getPriorities, priorityKeys } from "@/lib/priority";
-import { setPriorityFilter, setSearchQuery, setSortBy } from "@/store/boardFilters.slice";
 import Select from "@/components/ui/Select/Select";
 import Input from "@/components/ui/Input/Input";
+import { setPriorityFilter, setSearchQuery, setSortBy, resetFilters } from "@/store/boardFilters.slice";
+import Button from "@/components/ui/Button/Button";
 
 const SORT_OPTIONS = [
     { value: "", label: "No sorting" },
@@ -29,7 +30,7 @@ export default function BoardControls({ isDragDisabled }: BoardControlsProps) {
         { value: "", label: "All priorities" },
         ...(queryPriorities.data ?? []).map(priority => ({ value: String(priority.id), label: priority.name })),
     ];
-
+    const hasActiveFilters = priorityId !== null || sortBy !== null || searchQuery !== "";
     return (
         <>
             <div className={classes["board-controls"]}>
@@ -65,6 +66,15 @@ export default function BoardControls({ isDragDisabled }: BoardControlsProps) {
                     value={searchQuery}
                     onChange={event => dispatch(setSearchQuery(event.target.value))}
                 />
+                <Button
+                    type="button"
+                    variant="secondary"
+                    className={classes["board-controls__reset"]}
+                    onClick={() => dispatch(resetFilters())}
+                    disabled={!hasActiveFilters}
+                >
+                    Reset
+                </Button>
             </div>
             {isDragDisabled && <p className={classes["board-controls__hint"]}>Clear filters to enable drag and drop</p>}
         </>

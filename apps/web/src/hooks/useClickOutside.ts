@@ -2,13 +2,13 @@ import { RefObject, useEffect } from "react";
 
 export default function useClickOutside(ref: RefObject<HTMLElement | null>, onOutsideClick: () => void) {
     useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
+        function handleClickOutside(event: PointerEvent) {
             const target = event.target as Node;
             if (!ref.current?.contains(target)) {
                 onOutsideClick();
             }
         }
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
+        document.addEventListener("pointerdown", handleClickOutside);
+        return () => document.removeEventListener("pointerdown", handleClickOutside);
     }, [onOutsideClick, ref]);
 }
