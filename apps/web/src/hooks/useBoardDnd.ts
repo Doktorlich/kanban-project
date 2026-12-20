@@ -4,7 +4,9 @@ import {
     DragEndEvent,
     DragOverEvent,
     DragStartEvent,
+    MouseSensor,
     PointerSensor,
+    TouchSensor,
     useSensor,
     useSensors,
 } from "@dnd-kit/core";
@@ -50,8 +52,10 @@ export default function useBoardDnd(serverColumns: ColumnWithTasks[] | undefined
         },
     });
 
-    const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
-
+    const sensors = useSensors(
+        useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+        useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
+    );
     if (serverColumns !== prevColumnsData) {
         setPrevColumnsData(serverColumns);
         setLocalColumns(serverColumns ?? null);

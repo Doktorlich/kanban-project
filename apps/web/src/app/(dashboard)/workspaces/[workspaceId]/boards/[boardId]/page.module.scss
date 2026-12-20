@@ -32,18 +32,20 @@
 
 .board-column__list {
     @include m.flex-direction-col;
-    overflow-y: auto;
+
+    // overflow-y: auto;
+    overflow-y: visible;
     scrollbar-width: thin;
     scrollbar-color: v.$color-accent-light transparent;
 
     gap: 8px;
 
     // Предел высоты: вся высота окна минус шапка и фильтры, но не меньше 320px
-    max-height: max(320px, calc(100vh - 360px));
+    // max-height: max(320px, calc(100vh - 360px));
+    max-height: none; // на телефоне прокручивается вся страница, а не колонка внутри неё
 
     padding-right: 4px; // место под полосу прокрутки, чтобы она не прилипала к карточкам
 
-    overscroll-behavior: contain; // прокрутка колонки не «передаётся» всей странице
     @include m.flex-direction-col;
 }
 
