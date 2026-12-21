@@ -10,6 +10,8 @@ import { useParams } from "next/navigation";
 import ConfirmModal from "@/components/ui/ConfirmModal/ConfirmModal";
 import CreateTaskModal from "@/components/task/CreateTaskModal/CreateTaskModal";
 import { useDroppable } from "@dnd-kit/core";
+import useAnimatedDelete from "@/hooks/useAnimatedDelete";
+import clsx from "clsx";
 
 interface ColumnProps {
     children: ReactNode;
@@ -18,7 +20,6 @@ interface ColumnProps {
 }
 
 export default function Column({ children, countTasks, column }: ColumnProps) {
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
     const [isEditingTitle, setIsEditingTitle] = useState(false);
     const { setNodeRef } = useDroppable({
@@ -27,26 +28,22 @@ export default function Column({ children, countTasks, column }: ColumnProps) {
     });
     const { workspaceId, boardId } = useParams();
     const queryClient = useQueryClient();
-    const mutation = useMutation({
+    const deletion = useAnimatedDelete({
         mutationFn: () => deleteColumn(Number(workspaceId), Number(boardId), column.id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: columnKeys.list(Number(boardId)) });
-            setIsConfirmOpen(false);
-        },
+        onRemoved: () => queryClient.invalidateQueries({ queryKey: columnKeys.list(Number(boardId)) }),
     });
     return (
         <>
-            {isConfirmOpen && (
+            {deletion.isConfirmOpen && (
                 <ConfirmModal
                     title={`Delete column "${column.title}"?`}
                     message="All tasks inside this column will be deleted as well."
-                    onConfirm={() => mutation.mutate()}
-                    onClose={() => setIsConfirmOpen(false)}
-                    isPending={mutation.isPending}
-                    errorMessage={mutation.error?.message}
+                    onConfirm={deletion.confirm}
+                    onClose={deletion.closeConfirm}
+                    errorMessage={deletion.errorMessage}
                 />
             )}
-            <section className={classes.column} ref={setNodeRef} data-testid="column">
+            <section className={clsx(classes.column, deletion.removalClassName)} ref={setNodeRef} data-testid="column">
                 <div className={classes["container"]}>
                     <header className={classes["column__header"]}>
                         <span className={classes["column__header-count"]}>
@@ -63,7 +60,7 @@ export default function Column({ children, countTasks, column }: ColumnProps) {
                                     aria-label={"Add task"}
                                     onClick={() => setIsCreateTaskOpen(true)}
                                 ></Button>
-                                <Button variant="danger" onClick={() => setIsConfirmOpen(true)}>
+                                <Button variant="danger" onClick={deletion.openConfirm}>
                                     <Trash size={24} />
                                 </Button>
                             </>

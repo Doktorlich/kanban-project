@@ -9,6 +9,8 @@ import { formatChatDate } from "@/lib/format-date";
 import Button from "@/components/ui/Button/Button";
 import ConfirmModal from "@/components/ui/ConfirmModal/ConfirmModal";
 import classes from "@/components/task/TaskAttachments/TaskAttachments.module.scss";
+import useAnimatedDelete from "@/hooks/useAnimatedDelete";
+import clsx from "clsx";
 
 interface AttachmentItemProps {
     attachment: TaskAttachment;
@@ -17,31 +19,25 @@ interface AttachmentItemProps {
 export default function AttachmentItem({ attachment }: AttachmentItemProps) {
     const { workspaceId, boardId, taskId } = useParams();
     const queryClient = useQueryClient();
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
     const downloadUrl = getAttachmentDownloadUrl(Number(workspaceId), Number(boardId), Number(taskId), attachment.id);
 
-    const deleteMutation = useMutation({
+    const deletion = useAnimatedDelete({
         mutationFn: () => deleteAttachment(Number(workspaceId), Number(boardId), Number(taskId), attachment.id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: attachmentKeys.list(Number(taskId)) });
-            setIsConfirmOpen(false);
-        },
+        onRemoved: () => queryClient.invalidateQueries({ queryKey: attachmentKeys.list(Number(taskId)) }),
     });
 
     return (
-        <li className={classes["attachment-item"]}>
-            {isConfirmOpen && (
+        <li className={clsx(classes["attachment-item"], deletion.removalClassName)}>
+            {deletion.isConfirmOpen && (
                 <ConfirmModal
                     title={`Delete "${attachment.fileName}"?`}
                     message="This action cannot be undone."
-                    onConfirm={() => deleteMutation.mutate()}
-                    onClose={() => setIsConfirmOpen(false)}
-                    isPending={deleteMutation.isPending}
-                    errorMessage={deleteMutation.error?.message}
+                    onConfirm={deletion.confirm}
+                    onClose={deletion.closeConfirm}
+                    errorMessage={deletion.errorMessage}
                 />
             )}
-
             {attachment.isImage ? (
                 <a href={downloadUrl} target="_blank" rel="noreferrer" className={classes["attachment-item__preview"]}>
                     {/* next/image не подходит: картинка отдаётся с авторизацией другого адреса */}
@@ -53,7 +49,6 @@ export default function AttachmentItem({ attachment }: AttachmentItemProps) {
                     <FileText size={28} />
                 </span>
             )}
-
             <div className={classes["attachment-item__info"]}>
                 <a href={downloadUrl} className={classes["attachment-item__name"]} title={attachment.fileName}>
                     {attachment.fileName}
@@ -62,13 +57,12 @@ export default function AttachmentItem({ attachment }: AttachmentItemProps) {
                     {formatFileSize(attachment.fileSize)} · {formatChatDate(attachment.createdAt)}
                 </span>
             </div>
-
             <Button
                 type="button"
                 variant="ghost"
                 className={classes["attachment-item__delete"]}
                 aria-label="Delete attachment"
-                onClick={() => setIsConfirmOpen(true)}
+                onClick={deletion.openConfirm}
             >
                 <Trash size={18} />
             </Button>

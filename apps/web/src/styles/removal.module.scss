@@ -1,0 +1,20 @@
+.deleting {
+    &#{&} {
+        opacity: 0.4;
+
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+    }
+}
+
+.removed {
+    &#{&} {
+        opacity: 0;
+        transform: scale(0.95);
+
+        transition:
+            opacity 0.25s ease,
+            transform 0.25s ease;
+        pointer-events: none;
+    }
+}

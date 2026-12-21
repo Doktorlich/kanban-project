@@ -10,6 +10,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { commentKeys, deleteComment } from "@/lib/comment";
 import ConfirmModal from "@/components/ui/ConfirmModal/ConfirmModal";
 import CommentEditForm from "@/components/task/CommentEditForm/CommentEditForm";
+import useAnimatedDelete from "@/hooks/useAnimatedDelete";
+import clsx from "clsx";
 
 interface CommentUserItemProps {
     comment: TaskComment;
@@ -23,44 +25,37 @@ export default function CommentUserItem({ comment, isEditing, onStartEdit, onSto
     const queryClient = useQueryClient();
 
     const [isVisibleMenu, setIsVisibleMenu] = useState(false);
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
     const ref = useRef<HTMLDivElement>(null);
     useClickOutside(ref, () => setIsVisibleMenu(false));
 
     const { user, text, createdAt, updatedAt, isAuthor } = comment;
 
-    const deleteCommentMutation = useMutation({
+    const deletion = useAnimatedDelete({
         mutationFn: () => deleteComment(Number(workspaceId), Number(boardId), Number(taskId), comment.id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: commentKeys.list(Number(taskId)) });
-            setIsConfirmOpen(false);
-        },
+        onRemoved: () => queryClient.invalidateQueries({ queryKey: commentKeys.list(Number(taskId)) }),
     });
 
     function handleDelete() {
         setIsVisibleMenu(false);
-        setIsConfirmOpen(true);
+        deletion.openConfirm();
     }
     function handleEdit() {
         setIsVisibleMenu(false);
         onStartEdit();
     }
     return (
-        <li className={classes["task-card__comment-item"]}>
-            {isConfirmOpen && (
+        <li className={clsx(classes["task-card__comment-item"], deletion.removalClassName)}>
+            {deletion.isConfirmOpen && (
                 <ConfirmModal
                     title="Delete comment?"
                     message="This action cannot be undone."
-                    onConfirm={() => deleteCommentMutation.mutate()}
-                    onClose={() => setIsConfirmOpen(false)}
-                    isPending={deleteCommentMutation.isPending}
-                    errorMessage={deleteCommentMutation.error?.message}
+                    onConfirm={deletion.confirm}
+                    onClose={deletion.closeConfirm}
+                    errorMessage={deletion.errorMessage}
                 />
             )}
-
             <span className={classes["task-card__comment-avatar"]}>{user.username.charAt(0).toUpperCase()}</span>
-
             <div className={classes["task-card__comment-body"]}>
                 <time dateTime={createdAt} className={classes["task-card__date-create"]}>
                     {formatChatDate(createdAt)}

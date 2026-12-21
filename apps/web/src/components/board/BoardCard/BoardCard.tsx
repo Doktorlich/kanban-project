@@ -10,6 +10,8 @@ import ConfirmModal from "@/components/ui/ConfirmModal/ConfirmModal";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { boardKeys, deleteBoard } from "@/lib/board";
 import { useParams } from "next/navigation";
+import useAnimatedDelete from "@/hooks/useAnimatedDelete";
+import clsx from "clsx";
 
 interface BoardCardProps {
     card: Board;
@@ -22,28 +24,24 @@ export default function BoardCard({ card, href }: BoardCardProps) {
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-    const deleteMutation = useMutation({
-        mutationFn: (boardId: number) => deleteBoard(Number(workspaceId), Number(boardId)),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: boardKeys.list(Number(workspaceId)) });
-            setIsConfirmOpen(false);
-        },
+    const deletion = useAnimatedDelete({
+        mutationFn: () => deleteBoard(Number(workspaceId), card.id),
+        onRemoved: () => queryClient.invalidateQueries({ queryKey: boardKeys.list(Number(workspaceId)) }),
     });
 
     return (
         <>
             {isEditOpen && <CreateBoardModal board={card} onClose={() => setIsEditOpen(false)} />}
-            {isConfirmOpen && (
+            {deletion.isConfirmOpen && (
                 <ConfirmModal
-                    title={"Delete board"}
+                    title="Delete board"
                     message={`Are you sure you want to delete "${card.title}"? This action cannot be undone.`}
-                    onConfirm={() => deleteMutation.mutate(card.id)}
-                    onClose={() => setIsConfirmOpen(false)}
-                    isPending={deleteMutation.isPending}
-                    errorMessage={deleteMutation.error?.message}
+                    onConfirm={deletion.confirm}
+                    onClose={deletion.closeConfirm}
+                    errorMessage={deletion.errorMessage}
                 />
             )}
-            <li className={classes["cards__item"]}>
+            <li className={clsx(classes["cards__item"], deletion.removalClassName)}>
                 <Link href={href} className={classes["cards__link"]}>
                     <div className={classes["cards__item-info"]}>
                         <h3 className={classes["cards__item-title"]}>{card.title}</h3>
@@ -54,7 +52,7 @@ export default function BoardCard({ card, href }: BoardCardProps) {
                 </Link>
                 <CardActions
                     onEdit={() => setIsEditOpen(true)}
-                    onDelete={() => setIsConfirmOpen(true)}
+                    onDelete={deletion.openConfirm}
                     className={classes["buttons-action"]}
                 />
             </li>

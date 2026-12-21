@@ -10,6 +10,8 @@ import { useState } from "react";
 import ConfirmModal from "@/components/ui/ConfirmModal/ConfirmModal";
 import CreateWorkspaceModal from "@/components/workspace/CreateWorkspaceModal/CreateWorkspaceModal";
 import CardActions from "@/components/ui/CardActions/CardActions";
+import clsx from "clsx";
+import useAnimatedDelete from "@/hooks/useAnimatedDelete";
 
 interface WorkspaceCardProps {
     card: Workspace;
@@ -17,33 +19,28 @@ interface WorkspaceCardProps {
 }
 
 export default function WorkspaceCard({ card, href }: WorkspaceCardProps) {
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const queryClient = useQueryClient();
 
-    const deleteMutation = useMutation({
-        mutationFn: deleteWorkspace,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
-            setIsConfirmOpen(false);
-        },
+    const deletion = useAnimatedDelete({
+        mutationFn: () => deleteWorkspace(card.id),
+        onRemoved: () => queryClient.invalidateQueries({ queryKey: workspaceKeys.all }),
     });
     return (
         <>
             {isEditOpen && <CreateWorkspaceModal workspace={card} onClose={() => setIsEditOpen(false)} />}
 
-            {isConfirmOpen && (
+            {deletion.isConfirmOpen && (
                 <ConfirmModal
                     title="Delete workspace"
                     message={`Are you sure you want to delete "${card.title}"? This action cannot be undone.`}
-                    onConfirm={() => deleteMutation.mutate(card.id)}
-                    onClose={() => setIsConfirmOpen(false)}
-                    isPending={deleteMutation.isPending}
-                    errorMessage={deleteMutation.error?.message}
+                    onConfirm={deletion.confirm}
+                    onClose={deletion.closeConfirm}
+                    errorMessage={deletion.errorMessage}
                 />
             )}
 
-            <li className={classes["cards__item"]}>
+            <li className={clsx(classes["cards__item"], deletion.removalClassName)}>
                 <Link href={href} className={classes["link"]}>
                     <div className={classes["cards__item-info"]}>
                         <EntityAvatar str={card.title} variant={"card"} />
@@ -66,7 +63,7 @@ export default function WorkspaceCard({ card, href }: WorkspaceCardProps) {
                 </Link>
                 <CardActions
                     onEdit={() => setIsEditOpen(true)}
-                    onDelete={() => setIsConfirmOpen(true)}
+                    onDelete={deletion.openConfirm}
                     className={classes["buttons-action"]}
                 />
             </li>
