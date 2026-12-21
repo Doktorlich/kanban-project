@@ -57,19 +57,19 @@ export default function LoginPage() {
                     </InputLabel>
                     {errors.password && <p className={classes.error}>{errors.password.message}</p>}
 
-                    <InputLabel
-                        type={"checkbox"}
-                        id={"remember-me"}
-                        name={"remember-me"}
-                        variant={"checkbox"}
-                        className={classes["page__input-checkbox"]}
-                        labelClassName={classes["page__input-checkbox--label"]}
-                    >
-                        Remember me
-                    </InputLabel>
-                    <Link href={"/"} className={classes["page__restore-pass"]}>
-                        Forgot password?
-                    </Link>
+                    {/*<InputLabel*/}
+                    {/*    type={"checkbox"}*/}
+                    {/*    id={"remember-me"}*/}
+                    {/*    name={"remember-me"}*/}
+                    {/*    variant={"checkbox"}*/}
+                    {/*    className={classes["page__input-checkbox"]}*/}
+                    {/*    labelClassName={classes["page__input-checkbox--label"]}*/}
+                    {/*>*/}
+                    {/*    Remember me*/}
+                    {/*</InputLabel>*/}
+                    {/*<Link href={"/"} className={classes["page__restore-pass"]}>*/}
+                    {/*    Forgot password?*/}
+                    {/*</Link>*/}
 
                     <Button type={"submit"} disabled={mutation.isPending}>
                         login

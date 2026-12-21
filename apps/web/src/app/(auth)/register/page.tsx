@@ -117,7 +117,8 @@ export default function RegisterPage() {
                         labelClassName={classes["page__input-checkbox--label-privacy"]}
                         required
                     >
-                        I agree to the <Link href={""}>Terms</Link> and <Link href={""}>Privacy Policy</Link>
+                        {/*I agree to the <Link href={""}>Terms</Link> and <Link href={""}>Privacy Policy</Link>*/}I
+                        agree to the <b>Terms</b> and <b>Privacy Policy</b>
                     </InputLabel>
                     <Button type={"submit"} disabled={mutation.isPending}>
                         Create Account
