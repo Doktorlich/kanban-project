@@ -28,3 +28,27 @@ export async function remove(req: Request, res: Response) {
     await workspaceService.deleteWorkspace(Number(workspaceId));
     res.status(204).send();
 }
+
+export async function getMembers(req: Request, res: Response) {
+    const { workspaceId } = req.params;
+    const members = await workspaceService.getMembers(Number(workspaceId));
+    res.status(200).json(members);
+}
+
+export async function addMember(req: Request, res: Response) {
+    const { workspaceId } = req.params;
+    const member = await workspaceService.addMember(Number(workspaceId), req.body.email);
+    res.status(201).json(member);
+}
+
+export async function updateMemberRole(req: Request, res: Response) {
+    const { workspaceId, memberId } = req.params;
+    const member = await workspaceService.updateMemberRole(Number(workspaceId), Number(memberId), req.body.role);
+    res.status(200).json(member);
+}
+
+export async function removeMember(req: Request, res: Response) {
+    const { workspaceId, memberId } = req.params;
+    await workspaceService.removeMember(Number(workspaceId), Number(memberId), req.userId!);
+    res.status(204).send();
+}
