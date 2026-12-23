@@ -52,3 +52,9 @@ export async function removeMember(req: Request, res: Response) {
     await workspaceService.removeMember(Number(workspaceId), Number(memberId), req.userId!);
     res.status(204).send();
 }
+
+export async function updateMembers(req: Request, res: Response) {
+    const { workspaceId } = req.params;
+    const members = await workspaceService.updateMembers(Number(workspaceId), req.userId!, req.body);
+    res.status(200).json(members);
+}

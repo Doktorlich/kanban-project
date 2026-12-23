@@ -66,3 +66,9 @@
   color: v.$color-text-secondary;
   text-transform: capitalize;
 }
+
+.members__item--removed .members__info {
+  text-decoration: line-through;
+
+  opacity: 0.5;
+}

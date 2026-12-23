@@ -39,6 +39,15 @@ workspaceRouter.post(
     validate(memberSchema.addMemberSchema),
     workspaceController.addMember,
 );
+
+workspaceRouter.patch(
+    "/:workspaceId/members",
+    requireAuth,
+    requireRole("workspace", ["owner", "member"]),
+    validate(memberSchema.updateMembersSchema),
+    workspaceController.updateMembers,
+);
+
 workspaceRouter.patch(
     "/:workspaceId/members/:memberId",
     requireAuth,

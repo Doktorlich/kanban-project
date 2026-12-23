@@ -3,6 +3,12 @@ import { prisma } from "../../prisma";
 import { ConflictError, ForbiddenError, NotFoundError } from "../../lib/errors";
 import { publicUserSelect } from "../../lib/prisma-selects";
 
+interface MembersChanges {
+    add: string[];
+    roles: { memberId: number; role: "owner" | "member" }[];
+    remove: number[];
+}
+
 export async function createWorkspace(userId: number, dto: CreateWorkspaceDto) {
     return prisma.workspace.create({
         data: {
@@ -148,4 +154,81 @@ export async function removeMember(workspaceId: number, memberId: number, actorU
         }),
         prisma.workspaceMember.delete({ where: { id: member.id } }),
     ]);
+}
+
+// Применяет все правки списка участников разом: либо всё, либо ничего
+export async function updateMembers(workspaceId: number, actorUserId: number, changes: MembersChanges) {
+    const members = await prisma.workspaceMember.findMany({ where: { workspaceId } });
+    const actor = members.find(member => member.userId === actorUserId);
+    if (!actor) {
+        throw new ForbiddenError("You are not a member of this workspace");
+    }
+
+    // member может только покинуть воркспейс: единственная допустимая правка для него это удалить самого себя
+    if (actor.role !== "owner") {
+        const isOnlyLeaving =
+            changes.add.length === 0 &&
+            changes.roles.length === 0 &&
+            changes.remove.length === 1 &&
+            changes.remove[0] === actor.id;
+        if (!isOnlyLeaving) {
+            throw new ForbiddenError("You can only remove yourself");
+        }
+    }
+
+    const membersById = new Map(members.map(member => [member.id, member]));
+    const removedIds = new Set(changes.remove);
+    for (const memberId of [...removedIds, ...changes.roles.map(change => change.memberId)]) {
+        if (!membersById.has(memberId)) {
+            throw new NotFoundError("Member not found");
+        }
+    }
+
+    // Проверяем итоговое состояние: в воркспейсе должен остаться хотя бы один owner
+    const roleChanges = new Map(changes.roles.map(change => [change.memberId, change.role]));
+    const finalOwners = members.filter(
+        member => !removedIds.has(member.id) && (roleChanges.get(member.id) ?? member.role) === "owner",
+    );
+    if (finalOwners.length === 0) {
+        throw new ConflictError("Workspace must have at least one owner");
+    }
+
+    // Новые участники: email ищем без учёта регистра
+    const emails = [...new Set(changes.add.map(email => email.toLowerCase()))];
+    const usersToAdd: { id: number }[] = [];
+    for (const email of emails) {
+        const user = await prisma.user.findFirst({
+            where: { email: { equals: email, mode: "insensitive" } },
+            select: { id: true },
+        });
+        if (!user) {
+            throw new NotFoundError(`User with email ${email} not found`);
+        }
+        if (members.some(member => member.userId === user.id)) {
+            throw new ConflictError(`${email} is already a member of this workspace`);
+        }
+        usersToAdd.push(user);
+    }
+
+    const removedUserIds = members.filter(member => removedIds.has(member.id)).map(member => member.userId);
+
+    await prisma.$transaction([
+        // Ушедшие больше не могут быть исполнителями задач этого воркспейса
+        prisma.taskOwner.deleteMany({
+            where: { userId: { in: removedUserIds }, task: { column: { board: { workspaceId } } } },
+        }),
+        prisma.workspaceMember.deleteMany({ where: { id: { in: [...removedIds] }, workspaceId } }),
+        ...changes.roles
+            .filter(
+                change => !removedIds.has(change.memberId) && membersById.get(change.memberId)?.role !== change.role,
+            )
+            .map(change =>
+                prisma.workspaceMember.update({ where: { id: change.memberId }, data: { role: change.role } }),
+            ),
+        prisma.workspaceMember.createMany({
+            data: usersToAdd.map(user => ({ userId: user.id, workspaceId, role: "member" })),
+        }),
+    ]);
+
+    return getMembers(workspaceId);
 }

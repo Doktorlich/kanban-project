@@ -9,6 +9,9 @@ interface ConfirmModalProps {
     onClose: () => void;
     isPending?: boolean;
     errorMessage?: string;
+    confirmLabel?: string;
+    pendingLabel?: string;
+    cancelLabel?: string;
 }
 
 export default function ConfirmModal({
@@ -18,6 +21,9 @@ export default function ConfirmModal({
     onClose,
     isPending,
     errorMessage,
+    confirmLabel = "Delete",
+    pendingLabel = "Deleting...",
+    cancelLabel = "Cancel",
 }: ConfirmModalProps) {
     return (
         <Modal onClose={onClose} size="sm">
@@ -27,10 +33,10 @@ export default function ConfirmModal({
                 {errorMessage && <p className={classes["form__error"]}>{errorMessage}</p>}
                 <div className={classes["form__button-list"]}>
                     <Button type={"button"} variant={"danger"} onClick={onConfirm} disabled={isPending}>
-                        {isPending ? "Deleting..." : "Delete"}
+                        {isPending ? pendingLabel : confirmLabel}
                     </Button>
                     <Button type={"button"} variant={"secondary"} onClick={onClose} disabled={isPending}>
-                        Cancel
+                        {cancelLabel}
                     </Button>
                 </div>
             </div>
