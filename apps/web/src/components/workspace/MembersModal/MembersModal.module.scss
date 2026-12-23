@@ -1,0 +1,63 @@
+@use "../../../styles/variables" as v;
+
+.members__add {
+  display: flex;
+  gap: v.$spacing-sm;
+  align-items: flex-end;
+
+  > :first-child {
+	flex: 1;
+  }
+}
+
+.members__list {
+  overflow-y: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: v.$spacing-sm;
+
+  max-height: 300px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.members__item {
+  display: flex;
+  gap: v.$spacing-sm;
+  align-items: center;
+}
+
+.members__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.members__name {
+  overflow: hidden;
+
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.members__full-name {
+  font-size: v.$font-size-sm;
+  color: v.$color-text-secondary;
+}
+
+// Двойной селектор перебивает ширину самого компонента Select
+.members__item .members__role {
+  flex-shrink: 0;
+  width: 110px;
+}
+
+.members__role-text {
+  color: v.$color-text-secondary;
+  text-transform: capitalize;
+}

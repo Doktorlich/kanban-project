@@ -65,3 +65,17 @@
         color: v.$color-bg-surface;
     }
 }
+
+.workspace-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.workspace-header__role {
+    margin: 0;
+
+    font-size: v.$font-size-sm;
+    color: v.$color-text-secondary;
+    text-transform: capitalize;
+}
