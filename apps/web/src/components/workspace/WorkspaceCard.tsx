@@ -52,13 +52,15 @@ export default function WorkspaceCard({ card, href }: WorkspaceCardProps) {
 
                     <div className={classes.owners}>
                         <ul className={classes["owners__list"]}>
-                            {card.members.map(member => (
-                                <li key={member.id} className={classes["owners__item"]}>
-                                    <EntityAvatar str={member.user.username} variant={"user"} />
-                                </li>
-                            ))}
+                            {card.members
+                                .filter(member => member.role === "owner")
+                                .map(member => (
+                                    <li key={member.id} className={classes["owners__item"]}>
+                                        <EntityAvatar str={member.user.username} variant={"user"} />
+                                    </li>
+                                ))}
                         </ul>
-                        <span className={classes["owners__span"]}>{card.members.length > 1 ? "Owners" : "Owner"}</span>
+                        <span className={classes["owners__span"]}>Owners</span>
                     </div>
                 </Link>
                 <CardActions

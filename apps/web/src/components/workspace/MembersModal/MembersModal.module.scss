@@ -26,7 +26,8 @@
 }
 
 .members__item {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr 120px 90px;
   gap: v.$spacing-sm;
   align-items: center;
 }
@@ -54,7 +55,11 @@
 // Двойной селектор перебивает ширину самого компонента Select
 .members__item .members__role {
   flex-shrink: 0;
-  width: 110px;
+  width: 100%;
+}
+
+.members__item .members__action {
+  width: 100%;
 }
 
 .members__role-text {

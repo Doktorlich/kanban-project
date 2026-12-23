@@ -84,7 +84,7 @@ export default function MembersModal({ workspaceId, currentUserId, onClose }: Me
     const isRemovingSelf = memberToRemove?.user.id === currentUserId;
 
     return (
-        <Modal onClose={onClose} size="sm">
+        <Modal onClose={onClose}>
             {memberToRemove && (
                 <ConfirmModal
                     title={isRemovingSelf ? "Leave workspace" : "Remove member"}
@@ -168,6 +168,7 @@ export default function MembersModal({ workspaceId, currentUserId, onClose }: Me
                                     <Button
                                         type={"button"}
                                         variant={"ghost"}
+                                        className={classes["members__action"]}
                                         onClick={() => setMemberToRemove(member)}
                                         disabled={isBusy}
                                     >
