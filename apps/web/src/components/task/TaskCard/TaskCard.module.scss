@@ -7,7 +7,6 @@
     min-width: 0;
 }
 
-
 .task-card__grip {
     position: absolute;
     top: 0;
@@ -29,8 +28,8 @@
     opacity: 0.3;
 
     transition:
-            opacity 0.15s ease,
-            background-color 0.15s ease;
+        opacity 0.15s ease,
+        background-color 0.15s ease;
     cursor: grab;
     touch-action: manipulation;
 
@@ -128,13 +127,11 @@
 .owners__list {
     // display: flex;
 
-    gap: 10px;
-
     @include m.flex-vertical-center;
 }
 
 .owners__item {
     &:not(:first-child) {
-        margin-left: -8px;
+        margin-left: -20px;
     }
 }

@@ -168,13 +168,6 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
                                 </li>
                             ))}
                         </ul>
-                        {/* Добавление исполнителей пока не реализовано
-                        <Button
-                            variant={"ghost"}
-                            type="button"
-                            className={classes["task-card__add-btn"]}
-                            aria-label={"Add assignees"}
-                        ></Button> */}
                     </div>
                 </div>
 
