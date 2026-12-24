@@ -12,6 +12,11 @@ import Button from "@/components/ui/Button/Button";
 import Textarea from "@/components/ui/Textarea/Textarea";
 import { columnKeys } from "@/lib/column";
 import { getPriorities, priorityKeys } from "@/lib/priority";
+import { useState } from "react";
+import EntityAvatar from "@/components/ui/EntityAvatar/EntityAvatar";
+import { getMembers, memberKeys } from "@/lib/member";
+import { getCurrentUser, userKeys } from "@/lib/auth";
+import taskClasses from "./CreateTaskModal.module.scss";
 
 interface CreateTaskModalProps {
     onClose: () => void;
@@ -41,6 +46,27 @@ export default function CreateTaskModal({ onClose, columnId, task }: CreateTaskM
         queryFn: getPriorities,
         staleTime: Infinity,
     });
+
+    const queryMembers = useQuery({
+        queryKey: memberKeys.list(Number(workspaceId)),
+        queryFn: () => getMembers(Number(workspaceId)),
+    });
+
+    const queryCurrentUser = useQuery({ queryKey: userKeys.me, queryFn: getCurrentUser, staleTime: Infinity });
+
+    // null значит "ничего не меняли": при создании исполнителем будет сам автор, при правке прежний список
+    const [pickedOwnerIds, setPickedOwnerIds] = useState<number[] | null>(null);
+    const defaultOwnerIds = task
+        ? task.owners.map(owner => owner.id)
+        : queryCurrentUser.data
+          ? [queryCurrentUser.data.id]
+          : [];
+    const ownerIds = pickedOwnerIds ?? defaultOwnerIds;
+
+    function toggleOwner(userId: number) {
+        setPickedOwnerIds(ownerIds.includes(userId) ? ownerIds.filter(id => id !== userId) : [...ownerIds, userId]);
+    }
+
     const mutation = useMutation({
         mutationFn: (data: TaskPayloadCreate | TaskPayloadUpdate) => {
             return isEditMode
@@ -57,7 +83,7 @@ export default function CreateTaskModal({ onClose, columnId, task }: CreateTaskM
     });
     return (
         <Modal onClose={onClose} size="sm">
-            <form onSubmit={handleSubmit(data => mutation.mutate(data))} className={classes.form}>
+            <form onSubmit={handleSubmit(data => mutation.mutate({ ...data, ownerIds }))}>
                 <h3 className={classes["form__title"]}>{isEditMode ? "Update task" : "Create task"}</h3>
 
                 <InputLabel
@@ -91,6 +117,25 @@ export default function CreateTaskModal({ onClose, columnId, task }: CreateTaskM
                     Description
                     <Textarea id={"description"} {...register("description")} className={classes["form__textarea"]} />
                 </label>
+
+                <fieldset className={taskClasses["form__assignees"]}>
+                    <legend>Assignees</legend>
+                    <ul className={taskClasses["form__assignees-list"]}>
+                        {queryMembers.data?.map(member => (
+                            <li key={member.id}>
+                                <label className={taskClasses["form__assignee"]}>
+                                    <input
+                                        type="checkbox"
+                                        checked={ownerIds.includes(member.user.id)}
+                                        onChange={() => toggleOwner(member.user.id)}
+                                    />
+                                    <EntityAvatar str={member.user.username} variant={"user"} />
+                                    <span>{member.user.username}</span>
+                                </label>
+                            </li>
+                        ))}
+                    </ul>
+                </fieldset>
 
                 {errors.title && <p className={classes["form__error"]}>{errors.title.message}</p>}
                 {errors.description && <p className={classes["form__error"]}>{errors.description.message}</p>}

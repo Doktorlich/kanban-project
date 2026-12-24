@@ -4,6 +4,7 @@ const baseTaskSchema = z.object({
     title: z.string().trim().min(5, "Min 5 symbols").max(255, "Max 255 symbols"),
     description: z.string().trim().optional(),
     priorityId: z.number().int("Priority must be an integer").positive("Priority must be a positive number"),
+    ownerIds: z.array(z.number().int().positive()).max(50).optional(),
 });
 
 export const createTaskSchema = baseTaskSchema;

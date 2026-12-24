@@ -1,0 +1,47 @@
+@use "../../../styles/variables" as v;
+
+.form__assignees {
+    margin: 0;
+    padding: 0;
+
+    border: none;
+
+    legend {
+        margin-bottom: v.$spacing-xs;
+        padding: 0;
+    }
+}
+
+.form__assignees-list {
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-xs;
+
+    max-height: 160px; // длинный список прокручивается внутри
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.form__assignee {
+    display: flex;
+    gap: v.$spacing-sm;
+
+    align-items: center;
+
+    cursor: pointer;
+}
+
+.form__assignee input{
+  width: 24px;
+  height: 24px;
+
+  margin-right: 15px;
+
+  cursor: pointer;
+
+}

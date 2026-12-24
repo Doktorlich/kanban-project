@@ -5,11 +5,13 @@ export interface CreateTaskDto {
     title: string;
     description?: string;
     priorityId: number;
+    ownerIds?: number[];
 }
 export interface UpdateTaskDto {
     title?: string;
     description?: string;
     position?: number;
     priorityId?: number;
+    ownerIds?: number[];
 }
 export type ReorderTasksDto = z.infer<typeof taskSchema.reorderTasksSchema>;

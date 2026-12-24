@@ -3,7 +3,19 @@ import { CreateTaskDto, ReorderTasksDto, UpdateTaskDto } from "./task.types";
 import { publicUserSelect } from "../../lib/prisma-selects";
 import { BadRequestError, NotFoundError } from "../../lib/errors";
 
-export async function createTask(columnId: number, creatorId: number, dto: CreateTaskDto) {
+export async function createTask(boardId: number, columnId: number, creatorId: number, dto: CreateTaskDto) {
+    // Колонка должна принадлежать доске из адреса: иначе можно создать задачу в чужом воркспейсе
+    const column = await prisma.column.findFirst({
+        where: { id: columnId, boardId },
+        select: { board: { select: { workspaceId: true } } },
+    });
+    if (!column) {
+        throw new NotFoundError("Column not found");
+    }
+
+    const ownerIds = [...new Set(dto.ownerIds ?? [creatorId])];
+    await assertWorkspaceMembers(column.board.workspaceId, ownerIds);
+
     const lastTask = await prisma.task.findFirst({
         where: { columnId },
         orderBy: { position: "desc" },
@@ -17,7 +29,7 @@ export async function createTask(columnId: number, creatorId: number, dto: Creat
             position: nextPosition,
             priorityId: dto.priorityId,
             owners: {
-                create: { userId: creatorId },
+                create: ownerIds.map(userId => ({ userId })),
             },
         },
         include: {
@@ -53,6 +65,15 @@ export async function getTaskById(boardId: number, taskId: number) {
 }
 
 export async function updateTask(boardId: number, taskId: number, dto: UpdateTaskDto) {
+    const ownerIds = dto.ownerIds ? [...new Set(dto.ownerIds)] : undefined;
+    if (ownerIds) {
+        const board = await prisma.board.findUnique({ where: { id: boardId }, select: { workspaceId: true } });
+        if (!board) {
+            throw new NotFoundError("Board not found");
+        }
+        await assertWorkspaceMembers(board.workspaceId, ownerIds);
+    }
+
     return prisma.task.update({
         where: {
             id: taskId,
@@ -63,6 +84,8 @@ export async function updateTask(boardId: number, taskId: number, dto: UpdateTas
             description: dto.description,
             position: dto.position,
             priorityId: dto.priorityId,
+            // Список исполнителей заменяется целиком: сначала удаляем прежних, потом создаём новых (одной операцией)
+            owners: ownerIds ? { deleteMany: {}, create: ownerIds.map(userId => ({ userId })) } : undefined,
         },
     });
 }
@@ -117,4 +140,11 @@ export async function reorderTasks(boardId: number, dto: ReorderTasksDto) {
             ),
         ),
     );
+}
+
+async function assertWorkspaceMembers(workspaceId: number, userIds: number[]) {
+    const count = await prisma.workspaceMember.count({ where: { workspaceId, userId: { in: userIds } } });
+    if (count !== userIds.length) {
+        throw new BadRequestError("Assignees must be workspace members");
+    }
 }

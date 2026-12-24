@@ -10,7 +10,7 @@ export async function create(req: Request, res: Response) {
     if (!creatorId) {
         throw new UnauthorizedError();
     }
-    const task = await taskService.createTask(Number(columnId), Number(creatorId), req.body);
+    const task = await taskService.createTask(Number(boardId), Number(columnId), Number(creatorId), req.body);
     emitBoardChanged(Number(boardId), req.header("x-socket-id"));
     res.status(201).json(task);
 }
