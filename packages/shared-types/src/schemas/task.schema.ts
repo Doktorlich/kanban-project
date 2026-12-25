@@ -5,6 +5,7 @@ const baseTaskSchema = z.object({
     description: z.string().trim().optional(),
     priorityId: z.number().int("Priority must be an integer").positive("Priority must be a positive number"),
     ownerIds: z.array(z.number().int().positive()).max(50).optional(),
+    dueDate: z.iso.date("Invalid date").nullable().optional(),
 });
 
 export const createTaskSchema = baseTaskSchema;

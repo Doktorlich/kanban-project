@@ -21,5 +21,6 @@ export interface Task {
     priority: Priority;
     createdAt: string;
     updatedAt: string;
+    dueDate: string | null;
     owners: Owner[];
 }
