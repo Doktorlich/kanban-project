@@ -10,9 +10,10 @@ interface TaskCardProps {
     task: Task;
     href: string;
     isDragDisabled?: boolean;
+    isDone?: boolean;
 }
 
-export default function TaskCard({ task, href, isDragDisabled }: TaskCardProps) {
+export default function TaskCard({ task, href, isDragDisabled, isDone }: TaskCardProps) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: task.id,
         data: { type: "task" },
@@ -38,7 +39,7 @@ export default function TaskCard({ task, href, isDragDisabled }: TaskCardProps) 
                 </div>
             )}
             <Link href={href} className={classes["task-card__link"]}>
-                <TaskCardView task={task} />
+                <TaskCardView task={task} isDone={isDone} />
             </Link>
         </li>
     );

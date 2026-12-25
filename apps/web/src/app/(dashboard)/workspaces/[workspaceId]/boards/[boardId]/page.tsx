@@ -74,7 +74,7 @@ export default function BoardsPage() {
             // collisionDetection={pointerWithin} добавить это если понадобится, для более строго перетаскивания
             <DndContext {...dndContextProps}>
                 <ul className={classes["column__list"]}>
-                    {localColumns.map(col => {
+                    {localColumns.map((col, index) => {
                         const searchedTasks = filterTasksBySearch(col.tasks, searchQuery);
                         const filteredTasks = filterTasksByPriority(searchedTasks, priorityId);
                         const sortedTasks = sortTasksByUpdatedAt(filteredTasks, sortBy);
@@ -98,6 +98,7 @@ export default function BoardsPage() {
                                                             task={task}
                                                             href={`/workspaces/${workspaceId}/boards/${boardId}/tasks/${task.id}`}
                                                             isDragDisabled={isDragDisabled}
+                                                            isDone={index === localColumns.length - 1}
                                                         />
                                                     );
                                                 })

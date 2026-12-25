@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatChatDate, isEdited } from "./format-date";
+import { formatChatDate, formatDueDate, isEdited, isOverdue } from "./format-date";
 
 // Даты собираем в локальном времени, чтобы тесты не зависели от часового пояса машины.
 // month обычный, от 1 до 12.
@@ -57,5 +57,36 @@ describe("isEdited", () => {
 
     it("is true when updated later than the threshold", () => {
         expect(isEdited(created, "2026-11-02T13:08:05.000Z")).toBe(true);
+    });
+});
+
+describe("formatDueDate", () => {
+    it("formats a date without shifting the day", () => {
+        expect(formatDueDate("2026-12-30T00:00:00.000Z")).toBe("Dec 30, 2026");
+    });
+
+    it("accepts a date without time", () => {
+        expect(formatDueDate("2027-01-05")).toBe("Jan 5, 2027");
+    });
+});
+
+describe("isOverdue", () => {
+    const NOW = local(2026, 12, 20, 23, 30);
+
+    it("is false when there is no due date", () => {
+        expect(isOverdue(null, NOW)).toBe(false);
+        expect(isOverdue(undefined, NOW)).toBe(false);
+    });
+
+    it("is true for a date before today", () => {
+        expect(isOverdue("2026-12-19T00:00:00.000Z", NOW)).toBe(true);
+    });
+
+    it("is false on the due day itself, even late in the evening", () => {
+        expect(isOverdue("2026-12-20T00:00:00.000Z", NOW)).toBe(false);
+    });
+
+    it("is false for a future date", () => {
+        expect(isOverdue("2026-12-21T00:00:00.000Z", NOW)).toBe(false);
     });
 });

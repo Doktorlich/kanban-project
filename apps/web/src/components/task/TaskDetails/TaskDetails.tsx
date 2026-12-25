@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteTask, getTaskById, taskKeys } from "@/lib/task";
-import { columnKeys, getColumnById, getColumns } from "@/lib/column";
+import { columnKeys, getColumns } from "@/lib/column";
 import queryState from "@/lib/query-state";
 import { useRef, useState } from "react";
 import useClickOutside from "@/hooks/useClickOutside";
@@ -19,6 +19,8 @@ import TaskComments from "@/components/task/TaskComments/TaskComments";
 import TaskAttachments from "@/components/task/TaskAttachments/TaskAttachments";
 import { boardKeys, getBoardById } from "@/lib/board";
 import EntityAvatar from "@/components/ui/EntityAvatar/EntityAvatar";
+import clsx from "clsx";
+import { formatDueDate, isOverdue, toDateKey } from "@/lib/format-date";
 
 interface TaskDetailsProps {
     isModal: boolean;
@@ -74,6 +76,10 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
     if (!task) {
         return null;
     }
+
+    // Последняя колонка считается "Готово": просроченной задача там уже не бывает
+    const isDone = column !== undefined && column.id === queryColumns.data?.at(-1)?.id;
+    const isTaskOverdue = !isDone && isOverdue(task.dueDate);
 
     const dateObj = new Date(task.createdAt);
 
@@ -171,13 +177,34 @@ export default function TaskDetails({ isModal }: TaskDetailsProps) {
                     </div>
                 </div>
 
-                <div className={classes["task-card__meta-item"]}>
-                    <span className={classes["task-card__label"]}>Created</span>
-                    <div className={classes["task-card__date-display"]}>
-                        <Calendar size={20} className={classes["task-card__date-icon"]} />
-                        <time dateTime={task.createdAt} className={classes["task-card__date-text"]}>
-                            {formattedDate}
-                        </time>
+                <div className={classes["task-card__date-list"]}>
+                    <div className={classes["task-card__meta-item"]}>
+                        <span className={classes["task-card__label"]}>Created</span>
+                        <div className={classes["task-card__date-display"]}>
+                            <Calendar size={20} className={classes["task-card__date-icon"]} />
+                            <time dateTime={task.createdAt} className={classes["task-card__date-text"]}>
+                                {formattedDate}
+                            </time>
+                        </div>
+                    </div>
+                    <div className={classes["task-card__meta-item"]}>
+                        <span className={classes["task-card__label"]}>Due date</span>
+                        <div
+                            className={clsx(
+                                classes["task-card__date-display"],
+                                isTaskOverdue && classes["task-card__date-display--overdue"],
+                            )}
+                        >
+                            <Calendar size={20} className={classes["task-card__date-icon"]} />
+                            {task.dueDate ? (
+                                <time dateTime={toDateKey(task.dueDate)} className={classes["task-card__date-text"]}>
+                                    {formatDueDate(task.dueDate)}
+                                    {isTaskOverdue && " · overdue"}
+                                </time>
+                            ) : (
+                                <span className={classes["task-card__date-text"]}>Not set</span>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

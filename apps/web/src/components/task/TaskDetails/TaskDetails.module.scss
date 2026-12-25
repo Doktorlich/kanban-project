@@ -136,6 +136,11 @@
     }
 }
 
+.task-card__date-list{
+    @include m.flex-direction-col;
+  row-gap: 5px;
+}
+
 .task-card__meta-item {
     @include m.flex-direction-col;
 
@@ -195,6 +200,10 @@
 
 .task-card__date-display {
     @include m.flex-vertical-center;
+
+    &--overdue {
+        color: v.$color-danger;
+    }
 }
 
 .task-card__date-icon {

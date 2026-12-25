@@ -22,3 +22,26 @@ export function formatChatDate(iso: string, now: Date = new Date()): string {
 export function isEdited(createdAt: string, updatedAt: string): boolean {
     return new Date(updatedAt).getTime() - new Date(createdAt).getTime() > EDITED_THRESHOLD_MS;
 }
+
+// Срок хранится как дата без времени ("2026-12-30"), поэтому показываем и сравниваем её как есть,
+// без перевода во время суток и часовые пояса (иначе дата может сдвинуться на день).
+export function toDateKey(dueDate: string): string {
+    return dueDate.slice(0, 10);
+}
+
+export function formatDueDate(dueDate: string): string {
+    return new Date(`${toDateKey(dueDate)}T00:00:00Z`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+    });
+}
+
+// Срок просрочен, если он раньше сегодняшнего дня (сам день срока ещё не просрочка)
+export function isOverdue(dueDate: string | null | undefined, now: Date = new Date()): boolean {
+    if (!dueDate) return false;
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return toDateKey(dueDate) < `${now.getFullYear()}-${month}-${day}`;
+}

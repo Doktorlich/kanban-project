@@ -17,6 +17,7 @@ import EntityAvatar from "@/components/ui/EntityAvatar/EntityAvatar";
 import { getMembers, memberKeys } from "@/lib/member";
 import { getCurrentUser, userKeys } from "@/lib/auth";
 import taskClasses from "./CreateTaskModal.module.scss";
+import { toDateKey } from "@/lib/format-date";
 
 interface CreateTaskModalProps {
     onClose: () => void;
@@ -39,6 +40,7 @@ export default function CreateTaskModal({ onClose, columnId, task }: CreateTaskM
             title: task?.title ?? "",
             description: task?.description ?? "",
             priorityId: task?.priority.id,
+            dueDate: task?.dueDate ? toDateKey(task.dueDate) : undefined,
         },
     });
     const queryPriorities = useQuery({
@@ -118,6 +120,16 @@ export default function CreateTaskModal({ onClose, columnId, task }: CreateTaskM
                     <Textarea id={"description"} {...register("description")} className={classes["form__textarea"]} />
                 </label>
 
+                <label htmlFor="dueDate" className={classes["form__field"]}>
+                    Due date
+                    <input
+                        id="dueDate"
+                        type="date"
+                        {...register("dueDate", { setValueAs: value => (value === "" ? null : value) })}
+                        className={classes["form__input"]}
+                    />
+                </label>
+
                 <fieldset className={taskClasses["form__assignees"]}>
                     <legend>Assignees</legend>
                     <ul className={taskClasses["form__assignees-list"]}>
@@ -137,6 +149,7 @@ export default function CreateTaskModal({ onClose, columnId, task }: CreateTaskM
                     </ul>
                 </fieldset>
 
+                {errors.dueDate && <p className={classes["form__error"]}>{errors.dueDate.message}</p>}
                 {errors.title && <p className={classes["form__error"]}>{errors.title.message}</p>}
                 {errors.description && <p className={classes["form__error"]}>{errors.description.message}</p>}
                 {errors.priorityId && <p className={classes["form__error"]}>{errors.priorityId.message}</p>}

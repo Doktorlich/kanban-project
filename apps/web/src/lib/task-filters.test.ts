@@ -20,6 +20,7 @@ function makeTask({ id, title, description, priorityId, updatedAt }: TaskOverrid
         priority: { id: priorityId ?? 1, name: "priority", color: "#000000", weight: 1 },
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: updatedAt ?? "2026-01-01T00:00:00.000Z",
+        dueDate: null,
         owners: [],
     };
 }

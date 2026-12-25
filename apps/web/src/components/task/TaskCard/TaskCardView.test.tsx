@@ -13,6 +13,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
         priority: { id: 3, name: "high", color: "#ff0000", weight: 3 },
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-01T00:00:00.000Z",
+        dueDate: null,
         owners: [],
         ...overrides,
     };
@@ -57,5 +58,34 @@ describe("TaskCardView", () => {
         render(<TaskCardView task={makeTask({ description: null })} />);
 
         expect(screen.getByRole("heading", { name: "Fix login bug" })).toBeInTheDocument();
+    });
+});
+
+describe("due date", () => {
+    it("shows nothing when the task has no due date", () => {
+        render(<TaskCardView task={makeTask()} />);
+
+        expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument();
+    });
+
+    it("shows a future due date without the overdue mark", () => {
+        render(<TaskCardView task={makeTask({ dueDate: "2099-01-05T00:00:00.000Z" })} />);
+
+        expect(screen.getByText("Jan 5, 2099")).toBeInTheDocument();
+        expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument();
+    });
+
+    it("marks a task with a past due date as overdue", () => {
+        render(<TaskCardView task={makeTask({ dueDate: "2020-01-05T00:00:00.000Z" })} />);
+
+        expect(screen.getByText(/Jan 5, 2020/)).toBeInTheDocument();
+        expect(screen.getByText(/overdue/i)).toBeInTheDocument();
+    });
+
+    it("does not mark a task as overdue in the last (done) column", () => {
+        render(<TaskCardView task={makeTask({ dueDate: "2020-01-05T00:00:00.000Z" })} isDone />);
+
+        expect(screen.getByText(/Jan 5, 2020/)).toBeInTheDocument();
+        expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument();
     });
 });

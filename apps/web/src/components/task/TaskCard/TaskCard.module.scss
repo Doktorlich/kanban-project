@@ -78,7 +78,17 @@
     }
 }
 
+.task-card__top-container {
+    display: flex;
+    justify-content: space-between;
+
+    margin-right: 20px;
+}
+
 .task-card__priority {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     height: 24px;
 
     padding: 0 8px;
@@ -133,5 +143,21 @@
 .owners__item {
     &:not(:first-child) {
         margin-left: -20px;
+    }
+}
+
+.task-card__due {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+
+    margin-left: auto;
+
+    font-size: v.$font-size-sm;
+    color: v.$color-text-secondary;
+
+    &--overdue {
+        font-weight: 600;
+        color: v.$color-danger;
     }
 }

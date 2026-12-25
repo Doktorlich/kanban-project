@@ -23,6 +23,7 @@ function makeTask(id: number, columnId: number): Task {
         priority: { id: 1, name: "low", color: "#00ff00", weight: 1 },
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-01T00:00:00.000Z",
+        dueDate: null,
         owners: [],
     };
 }
