@@ -28,6 +28,7 @@ export async function createTask(boardId: number, columnId: number, creatorId: n
             description: dto.description,
             position: nextPosition,
             priorityId: dto.priorityId,
+            dueDate: parseDueDate(dto.dueDate),
             owners: {
                 create: ownerIds.map(userId => ({ userId })),
             },
@@ -37,6 +38,12 @@ export async function createTask(boardId: number, columnId: number, creatorId: n
             priority: true,
         },
     });
+}
+
+// "2026-12-30" -> дата без времени (UTC); null сбрасывает срок, undefined оставляет как есть
+function parseDueDate(value: string | null | undefined) {
+    if (value === undefined || value === null) return value;
+    return new Date(`${value}T00:00:00.000Z`);
 }
 
 export async function getTasks(columnId: number) {
@@ -84,6 +91,7 @@ export async function updateTask(boardId: number, taskId: number, dto: UpdateTas
             description: dto.description,
             position: dto.position,
             priorityId: dto.priorityId,
+            dueDate: parseDueDate(dto.dueDate),
             // Список исполнителей заменяется целиком: сначала удаляем прежних, потом создаём новых (одной операцией)
             owners: ownerIds ? { deleteMany: {}, create: ownerIds.map(userId => ({ userId })) } : undefined,
         },
