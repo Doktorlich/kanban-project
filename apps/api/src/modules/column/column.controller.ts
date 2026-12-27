@@ -34,3 +34,10 @@ export async function remove(req: Request, res: Response) {
     emitBoardChanged(Number(boardId), req.header("x-socket-id"));
     res.status(204).send();
 }
+
+export async function createDefaults(req: Request, res: Response) {
+    const { boardId } = req.params;
+    const columns = await columnService.createDefaultColumns(Number(boardId));
+    emitBoardChanged(Number(boardId), req.header("x-socket-id"));
+    res.status(201).json(columns);
+}

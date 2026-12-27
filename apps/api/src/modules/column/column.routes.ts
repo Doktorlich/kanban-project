@@ -16,7 +16,7 @@ columnRouter.post(
     validate(columnSchema.createColumnSchema),
     columnController.create,
 );
-
+columnRouter.post("/defaults", requireAuth, requireRole("board", ["owner"]), columnController.createDefaults);
 columnRouter.get("/", requireAuth, requireRole("board", ["owner", "member"]), columnController.getAll);
 columnRouter.get("/:columnId", requireAuth, requireRole("board", ["owner", "member"]), columnController.getOne);
 
