@@ -24,7 +24,8 @@
 
 .column__header {
     @include m.flex-vertical-center;
-    overflow: hidden;
+
+    // overflow: hidden;
 
     box-sizing: border-box;
     width: 100%;
@@ -74,4 +75,8 @@
             color: v.$color-accent-dark;
         }
     }
+}
+
+.column__menu {
+    color: v.$color-bg-surface;
 }

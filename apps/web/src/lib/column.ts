@@ -41,3 +41,9 @@ export function deleteColumn(workspaceId: number, boardId: number, columnId: num
         method: "DELETE",
     });
 }
+
+export function createDefaultColumns(workspaceId: number, boardId: number) {
+    return apiFetch<ColumnWithTasks[]>(`/workspaces/${workspaceId}/boards/${boardId}/columns/defaults`, {
+        method: "POST",
+    });
+}

@@ -11,15 +11,18 @@ import ConfirmModal from "@/components/ui/ConfirmModal/ConfirmModal";
 import CreateTaskModal from "@/components/task/CreateTaskModal/CreateTaskModal";
 import { useDroppable } from "@dnd-kit/core";
 import useAnimatedDelete from "@/hooks/useAnimatedDelete";
+import DropdownMenu from "@/components/ui/DropdownMenu/DropdownMenu";
 import clsx from "clsx";
 
 interface ColumnProps {
     children: ReactNode;
     column: Column;
     countTasks: number | undefined;
+    totalTasks: number;
+    moveTasksTo?: string;
 }
 
-export default function Column({ children, countTasks, column }: ColumnProps) {
+export default function Column({ children, countTasks, column, totalTasks, moveTasksTo }: ColumnProps) {
     const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
     const [isEditingTitle, setIsEditingTitle] = useState(false);
     const { setNodeRef } = useDroppable({
@@ -32,12 +35,18 @@ export default function Column({ children, countTasks, column }: ColumnProps) {
         mutationFn: () => deleteColumn(Number(workspaceId), Number(boardId), column.id),
         onRemoved: () => queryClient.invalidateQueries({ queryKey: columnKeys.list(Number(boardId)) }),
     });
+    function getDeleteMessage() {
+        if (totalTasks === 0) return "This column is empty.";
+        const taskLabel = totalTasks === 1 ? "1 task" : `${totalTasks} tasks`;
+        if (moveTasksTo) return `${taskLabel} will be moved to "${moveTasksTo}".`;
+        return `${taskLabel} will be deleted, because this is the only column on the board.`;
+    }
     return (
         <>
             {deletion.isConfirmOpen && (
                 <ConfirmModal
                     title={`Delete column "${column.title}"?`}
-                    message="All tasks inside this column will be deleted as well."
+                    message={getDeleteMessage()}
                     onConfirm={deletion.confirm}
                     onClose={deletion.closeConfirm}
                     errorMessage={deletion.errorMessage}
@@ -49,7 +58,13 @@ export default function Column({ children, countTasks, column }: ColumnProps) {
                         <span className={classes["column__header-count"]}>
                             <b>{countTasks}</b>
                         </span>
-                        <ColumnTitle title={column.title} columnId={column.id} onEditingChange={setIsEditingTitle} />
+                        <ColumnTitle
+                            key={column.title}
+                            title={column.title}
+                            columnId={column.id}
+                            isEditing={isEditingTitle}
+                            onEditingChange={setIsEditingTitle}
+                        />
 
                         {!isEditingTitle && (
                             <>
@@ -60,9 +75,14 @@ export default function Column({ children, countTasks, column }: ColumnProps) {
                                     aria-label={"Add task"}
                                     onClick={() => setIsCreateTaskOpen(true)}
                                 ></Button>
-                                <Button variant="danger" onClick={deletion.openConfirm}>
-                                    <Trash size={24} />
-                                </Button>
+                                <DropdownMenu
+                                    className={classes["column__menu"]}
+                                    label="Column actions"
+                                    items={[
+                                        { label: "Rename", onClick: () => setIsEditingTitle(true) },
+                                        { label: "Delete", onClick: deletion.openConfirm, danger: true },
+                                    ]}
+                                />
                             </>
                         )}
                     </header>

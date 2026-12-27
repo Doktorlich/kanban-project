@@ -8,7 +8,7 @@ import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { boardKeys, getBoardById } from "@/lib/board";
 import queryState from "@/lib/query-state";
-import { columnKeys, createColumn, getColumns } from "@/lib/column";
+import { columnKeys, createColumn, createDefaultColumns, getColumns } from "@/lib/column";
 import Button from "@/components/ui/Button/Button";
 import { Plus } from "lucide-react";
 import type { RootState } from "@/store";
@@ -45,6 +45,12 @@ export default function BoardsPage() {
             queryClient.invalidateQueries({ queryKey: columnKeys.list(Number(boardId)) });
         },
     });
+    const defaultColumnsMutation = useMutation({
+        mutationFn: () => createDefaultColumns(Number(workspaceId), Number(boardId)),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: columnKeys.list(Number(boardId)) });
+        },
+    });
     const queryColumns = useQuery({
         queryKey: columnKeys.list(Number(boardId)),
         queryFn: () => getColumns(Number(workspaceId), Number(boardId)),
@@ -61,6 +67,22 @@ export default function BoardsPage() {
     const columnItemClassName = clsx(classes["board-column__item"], classes["board-column__item--empty"]);
 
     function renderContent() {
+        if (queryColumns.isSuccess && queryColumns.data.length === 0) {
+            return (
+                <div className={classes["board-page__empty"]}>
+                    <p>No columns yet — create your first one</p>
+                    <Button
+                        type={"button"}
+                        variant={"secondary"}
+                        onClick={() => defaultColumnsMutation.mutate()}
+                        disabled={defaultColumnsMutation.isPending}
+                    >
+                        Add default columns
+                    </Button>
+                    {defaultColumnsMutation.isError && <p>{defaultColumnsMutation.error.message}</p>}
+                </div>
+            );
+        }
         const stateColumn = queryState(queryColumns, {
             emptyMessage: "No columns yet — create your first one",
         });
@@ -71,7 +93,6 @@ export default function BoardsPage() {
         if (!localColumns) return null;
 
         return (
-            // collisionDetection={pointerWithin} добавить это если понадобится, для более строго перетаскивания
             <DndContext {...dndContextProps}>
                 <ul className={classes["column__list"]}>
                     {localColumns.map((col, index) => {
@@ -84,7 +105,12 @@ export default function BoardsPage() {
                                     items={sortedTasks.map(t => t.id)}
                                     strategy={verticalListSortingStrategy}
                                 >
-                                    <Column countTasks={sortedTasks.length} column={col}>
+                                    <Column
+                                        countTasks={sortedTasks.length}
+                                        column={col}
+                                        totalTasks={col.tasks.length}
+                                        moveTasksTo={localColumns.find(other => other.id !== col.id)?.title}
+                                    >
                                         <ul className={classes["board-column__list"]}>
                                             {sortedTasks.length === 0 ? (
                                                 <li className={columnItemClassName}>

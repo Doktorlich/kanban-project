@@ -11,21 +11,16 @@ import clsx from "clsx";
 interface ColumnTitleProps {
     title: string;
     columnId: number;
-    onEditingChange?: (isEditing: boolean) => void;
+    isEditing: boolean;
+    onEditingChange: (isEditing: boolean) => void;
 }
 
-export default function ColumnTitle({ title, columnId, onEditingChange }: ColumnTitleProps) {
+export default function ColumnTitle({ title, columnId, isEditing, onEditingChange: setIsEditing }: ColumnTitleProps) {
     const { workspaceId, boardId } = useParams();
     const queryClient = useQueryClient();
 
-    const [isEditing, setIsEditingState] = useState(false);
     const [value, setValue] = useState(title);
     const inputRef = useRef<HTMLInputElement>(null);
-
-    function setIsEditing(next: boolean) {
-        setIsEditingState(next);
-        onEditingChange?.(next);
-    }
 
     const updateColumnMutation = useMutation({
         mutationFn: () => updateColumn(Number(workspaceId), Number(boardId), columnId, { title: value.trim() }),
@@ -78,6 +73,7 @@ export default function ColumnTitle({ title, columnId, onEditingChange }: Column
                         value={value}
                         onChange={e => setValue(e.target.value)}
                         onKeyDown={handleKeyDown}
+                        autoFocus
                     />
                     <div className={classes["column__button-list"]}>
                         <Button
