@@ -9,22 +9,30 @@ import { registerUser } from "@/lib/auth";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerFormSchema } from "@/lib/register-form.schema";
+import PasswordField from "@/components/ui/PasswordField/PasswordField";
 
 export default function RegisterPage() {
     const router = useRouter();
+
+    const {
+        register,
+        handleSubmit,
+        resetField,
+        formState: { errors },
+        setFocus,
+    } = useForm({ resolver: zodResolver(registerFormSchema) });
 
     const mutation = useMutation({
         mutationFn: registerUser,
         onSuccess: () => {
             router.push("/login");
         },
+        onError: () => {
+            resetField("password");
+            resetField("confirmPassword");
+            setFocus("password");
+        },
     });
-
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-    } = useForm({ resolver: zodResolver(registerFormSchema) });
 
     return (
         <div className={classes.container}>
@@ -38,7 +46,6 @@ export default function RegisterPage() {
                         mutation.mutate(payload);
                     })}
                 >
-                    {/*Временный вид ошибки, будет исправлено на промежуточном пункте с валидацией */}
                     <InputLabel
                         type={"email"}
                         id={"email"}
@@ -55,7 +62,6 @@ export default function RegisterPage() {
                     <InputLabel
                         type={"text"}
                         id={"first-name"}
-
                         placeholder={"John"}
                         labelClassName={classes["page__input-text--label"]}
                         className={classes["page__input-text"]}
@@ -86,8 +92,7 @@ export default function RegisterPage() {
                         Username
                     </InputLabel>
                     {errors.username && <p className={classes.error}>{errors.username.message}</p>}
-                    <InputLabel
-                        type={"password"}
+                    <PasswordField
                         id={"password"}
                         placeholder={"********"}
                         labelClassName={classes["page__input-text--label"]}
@@ -95,10 +100,9 @@ export default function RegisterPage() {
                         {...register("password")}
                     >
                         Password
-                    </InputLabel>
+                    </PasswordField>
                     {errors.password && <p className={classes.error}>{errors.password.message}</p>}
-                    <InputLabel
-                        type={"password"}
+                    <PasswordField
                         id={"confirm-password"}
                         placeholder={"********"}
                         labelClassName={classes["page__input-text--label"]}
@@ -106,7 +110,7 @@ export default function RegisterPage() {
                         {...register("confirmPassword")}
                     >
                         Confirm password
-                    </InputLabel>
+                    </PasswordField>
                     {errors.confirmPassword && <p className={classes.error}>{errors.confirmPassword.message}</p>}
                     <InputLabel
                         type={"checkbox"}

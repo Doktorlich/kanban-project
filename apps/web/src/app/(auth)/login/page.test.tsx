@@ -95,4 +95,17 @@ describe("LoginPage", () => {
 
         await waitFor(() => expect(screen.getByRole("button", { name: /login/i })).toBeDisabled());
     });
+
+    it("clears the password but keeps the email after a failed login", async () => {
+        mocks.loginUser.mockRejectedValue(new Error("Invalid email or password"));
+        const user = userEvent.setup();
+        renderLoginPage();
+
+        await fillAndSubmit(user, "user@example.com", "secret123");
+
+        expect(await screen.findByText("Invalid email or password")).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByLabelText("Password")).toHaveValue(""));
+        expect(screen.getByLabelText("Email address")).toHaveValue("user@example.com");
+        expect(screen.getByLabelText("Password")).toHaveFocus();
+    });
 });

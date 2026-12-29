@@ -9,22 +9,28 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { authSchema } from "@myapp/shared-types";
-
+import PasswordField from "@/components/ui/PasswordField/PasswordField";
 export default function LoginPage() {
     const router = useRouter();
+
+    const {
+        register,
+        handleSubmit,
+        resetField,
+        setFocus,
+        formState: { errors },
+    } = useForm({ resolver: zodResolver(authSchema.loginSchema) });
 
     const mutation = useMutation({
         mutationFn: loginUser,
         onSuccess: () => {
             router.push("/workspaces");
         },
+        onError: () => {
+            resetField("password");
+            setFocus("password");
+        },
     });
-
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-    } = useForm({ resolver: zodResolver(authSchema.loginSchema) });
 
     return (
         <div className={classes.container}>
@@ -45,8 +51,7 @@ export default function LoginPage() {
                     </InputLabel>
                     {errors.email && <p className={classes.error}>{errors.email.message}</p>}
 
-                    <InputLabel
-                        type={"password"}
+                    <PasswordField
                         id={"password"}
                         placeholder={"********"}
                         labelClassName={classes["page__input-text--label"]}
@@ -54,7 +59,7 @@ export default function LoginPage() {
                         {...register("password")}
                     >
                         Password
-                    </InputLabel>
+                    </PasswordField>
                     {errors.password && <p className={classes.error}>{errors.password.message}</p>}
 
                     {/*<InputLabel*/}
